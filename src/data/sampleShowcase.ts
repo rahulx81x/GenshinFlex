@@ -698,8 +698,6 @@ export const SAMPLE_ENKA_RESPONSE: EnkaResponse = {
 // Minimal offline fallback store so Sample UID renders cleanly even if GitHub store is unreachable
 export const FALLBACK_SAMPLE_STORE: CachedGameStore = {
   fetchedAt: 0,
-  weapons: {},
-  artifacts: {},
   characters: {
     '10000052': {
       Element: 'Electric',
