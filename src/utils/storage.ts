@@ -6,7 +6,7 @@ import type {
   EnkaResponse,
 } from '../types/enka';
 
-export const STORE_CACHE_KEY = 'genshin_flex_store_v1';
+export const STORE_CACHE_KEY = 'genshin_flex_store_v2';
 export const ACTIVE_UID_KEY = 'genshin_flex_uid';
 export const LIVE_CACHE_PREFIX = 'genshin_flex_live_';
 export const ARCHIVE_CACHE_PREFIX = 'genshin_flex_archive_';
@@ -47,6 +47,12 @@ export function isGameStoreFresh(store: CachedGameStore | null): boolean {
 }
 
 export function saveGameStore(store: CachedGameStore): boolean {
+  // Drop the old (v1) cache key so it doesn't eat the localStorage quota.
+  try {
+    localStorage.removeItem('genshin_flex_store_v1');
+  } catch {
+    /* ignore */
+  }
   return safeSetItem(STORE_CACHE_KEY, JSON.stringify(store));
 }
 
