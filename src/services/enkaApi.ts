@@ -1,9 +1,7 @@
 import type {
   CachedGameStore,
   EnkaResponse,
-  StoreArtifact,
   StoreCharacter,
-  StoreWeapon,
 } from '../types/enka';
 import {
   getCachedGameStore,
@@ -11,8 +9,11 @@ import {
   saveGameStore,
 } from '../utils/storage';
 
-const STORE_BASE_URL =
-  'https://raw.githubusercontent.com/EnkaNetwork/API-docs/master/store';
+// Tried in order. jsDelivr mirrors the same repo and is usually faster/more reliable.
+const STORE_BASE_URLS = [
+  'https://raw.githubusercontent.com/EnkaNetwork/API-docs/master/store',
+  'https://cdn.jsdelivr.net/gh/EnkaNetwork/API-docs@master/store',
+];
 
 export const SAMPLE_UID = '600001919';
 
@@ -76,6 +77,19 @@ async function fetchJson<T>(url: string): Promise<T> {
   return (await res.json()) as T;
 }
 
+async function fetchStoreFile<T>(file: string): Promise<T> {
+  let lastErr: unknown;
+  for (const base of STORE_BASE_URLS) {
+    try {
+      return await fetchJson<T>(`${base}/${file}`);
+    } catch (err) {
+      lastErr = err;
+      console.warn(`[enkaApi] ${base}/${file} failed:`, err);
+    }
+  }
+  throw lastErr instanceof Error ? lastErr : new Error(`Unable to fetch ${file}`);
+}
+
 export async function loadGameStore(forceRefresh = false): Promise<CachedGameStore> {
   const cached = getCachedGameStore();
   if (!forceRefresh && isGameStoreFresh(cached)) {
@@ -83,18 +97,18 @@ export async function loadGameStore(forceRefresh = false): Promise<CachedGameSto
   }
 
   try {
-    const [characters, weapons, artifacts, locAll] = await Promise.all([
-      fetchJson<Record<string, StoreCharacter>>(`${STORE_BASE_URL}/characters.json`),
-      fetchJson<Record<string, StoreWeapon>>(`${STORE_BASE_URL}/weapons.json`),
-      fetchJson<Record<string, StoreArtifact>>(`${STORE_BASE_URL}/artifacts.json`),
-      fetchJson<Record<string, Record<string, string>>>(`${STORE_BASE_URL}/loc.json`),
+    // Only characters.json and loc.json exist in Enka's store. Weapon/artifact
+    // names come straight from the showcase payload + loc.json, so they are
+    // NOT fetched here (requesting non-existent files used to 404 and make the
+    // entire store load fail, leaving only a few hardcoded characters working).
+    const [characters, locAll] = await Promise.all([
+      fetchStoreFile<Record<string, StoreCharacter>>('characters.json'),
+      fetchStoreFile<Record<string, Record<string, string>>>('loc.json'),
     ]);
 
     const store: CachedGameStore = {
       fetchedAt: Date.now(),
       characters,
-      weapons,
-      artifacts,
       loc: locAll.en ?? {},
     };
 
