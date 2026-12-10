@@ -128,14 +128,9 @@ export interface StoreCharacter {
   >;
 }
 
-export type StoreWeapon = Record<string, unknown>;
-export type StoreArtifact = Record<string, unknown>;
-
 export interface CachedGameStore {
   fetchedAt: number;
   characters: Record<string, StoreCharacter>;
-  weapons: Record<string, StoreWeapon>;
-  artifacts: Record<string, StoreArtifact>;
   loc: Record<string, string>;
 }
 
