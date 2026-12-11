@@ -19,6 +19,7 @@ import {
 import { getLandscapeCanvasSize } from '../utils/pngExport';
 import { type AppTheme, DEFAULT_SPLASH_POSITION } from '../utils/storage';
 import { EnkaImage } from './EnkaImage';
+import { ConstellationStrip } from './ConstellationStrip';
 
 export interface LandscapeBuildEntry {
   build: ParsedCharacterBuild;
@@ -288,9 +289,16 @@ const SingleBuildLandscapePanel: React.FC<{
             </p>
           </div>
 
-          <div className="flex shrink-0 items-center gap-1 rounded-lg border border-white/15 bg-[#090d16]/70 px-2.5 py-1 text-xs font-semibold text-rose-300 tabular-nums light:border-slate-300/80 light:bg-white/85 light:text-rose-600">
-            <Heart className="h-3.5 w-3.5 fill-rose-400/70 text-rose-400 light:fill-rose-500 light:text-rose-500" />
-            {build.friendship}
+          <div className="pointer-events-auto flex shrink-0 flex-col items-end gap-1.5">
+            <div className="flex items-center gap-1 rounded-lg border border-white/15 bg-[#090d16]/70 px-2.5 py-1 text-xs font-semibold text-rose-300 tabular-nums light:border-slate-300/80 light:bg-white/85 light:text-rose-600">
+              <Heart className="h-3.5 w-3.5 fill-rose-400/70 text-rose-400 light:fill-rose-500 light:text-rose-500" />
+              {build.friendship}
+            </div>
+            <ConstellationStrip
+              constellations={build.constellations}
+              eagerImages={eagerImages}
+              size="md"
+            />
           </div>
         </div>
 
@@ -441,9 +449,16 @@ const DualBuildLandscapePanel: React.FC<{
                 {build.name}
               </h3>
             </div>
-            <div className="flex shrink-0 items-center gap-1 rounded-md border border-white/15 bg-[#090d16]/70 px-2 py-0.5 text-[11px] font-semibold text-rose-300 tabular-nums light:border-slate-300/80 light:bg-white/85 light:text-rose-600">
-              <Heart className="h-3 w-3 fill-rose-400/70 text-rose-400 light:fill-rose-500 light:text-rose-500" />
-              {build.friendship}
+            <div className="flex shrink-0 flex-col items-end gap-1">
+              <div className="flex items-center gap-1 rounded-md border border-white/15 bg-[#090d16]/70 px-2 py-0.5 text-[11px] font-semibold text-rose-300 tabular-nums light:border-slate-300/80 light:bg-white/85 light:text-rose-600">
+                <Heart className="h-3 w-3 fill-rose-400/70 text-rose-400 light:fill-rose-500 light:text-rose-500" />
+                {build.friendship}
+              </div>
+              <ConstellationStrip
+                constellations={build.constellations}
+                eagerImages={eagerImages}
+                size="sm"
+              />
             </div>
           </div>
 
@@ -583,6 +598,12 @@ const ColumnBuildLandscapePanel: React.FC<{
               </span>
             )}
           </div>
+          <ConstellationStrip
+            constellations={build.constellations}
+            eagerImages={eagerImages}
+            orientation="horizontal"
+            size="xs"
+          />
 
           {/* Compact 3 Talents */}
           <div className="grid grid-cols-3 gap-1">
@@ -992,7 +1013,11 @@ const ArtifactRowCard: React.FC<{
 
   return (
     <div
-      className={`rounded-xl border border-white/10 bg-[#0f1524]/70 backdrop-blur-2xl light:border-slate-200/90 light:bg-white/78 ${
+      className={`rounded-xl border backdrop-blur-2xl ${
+        artifact.isOffPiece
+          ? 'border-amber-400/35 bg-[#0f1524]/75 ring-1 ring-amber-400/15 light:border-amber-400/75 light:bg-amber-50/45 light:ring-amber-300/40'
+          : 'border-white/10 bg-[#0f1524]/70 light:border-slate-200/90 light:bg-white/78'
+      } ${
         isCompact ? 'px-2 py-1.5' : isMedium ? 'px-2.5 py-1.5' : 'px-3 py-2'
       }`}
     >
@@ -1020,6 +1045,11 @@ const ArtifactRowCard: React.FC<{
               {!isCompact && ` · ${artifact.setName}`}
             </span>
             <div className="flex shrink-0 items-center gap-1">
+              {artifact.isOffPiece && (
+                <span className="rounded border border-amber-400/40 bg-amber-500/15 px-1 py-0 text-[8px] font-bold tracking-wide text-amber-300 uppercase light:border-amber-400 light:bg-amber-100 light:text-amber-800">
+                  Off-Piece
+                </span>
+              )}
               <span
                 className={`rounded border px-1.5 py-0 font-mono text-[9px] font-bold tabular-nums ${getPieceCvBadgeClass(artifact.critValue)}`}
               >
@@ -1076,12 +1106,23 @@ const ArtifactRowCard: React.FC<{
               >
                 {sub.shortLabel}
               </span>
-              <span
-                className={`shrink-0 font-mono font-semibold tabular-nums ${
-                  isHighlighted ? 'text-white light:text-slate-900' : 'text-slate-300 light:text-slate-700'
-                }`}
-              >
-                +{sub.formattedValue}
+              <span className="flex shrink-0 items-center gap-1 font-mono tabular-nums">
+                {sub.rollCount > 1 && (
+                  <span
+                    className={`font-medium text-slate-500 light:text-slate-400 ${
+                      isCompact ? 'text-[8px]' : 'text-[9px]'
+                    }`}
+                  >
+                    &times;{sub.rollCount}
+                  </span>
+                )}
+                <span
+                  className={`font-semibold ${
+                    isHighlighted ? 'text-white light:text-slate-900' : 'text-slate-300 light:text-slate-700'
+                  }`}
+                >
+                  +{sub.formattedValue}
+                </span>
               </span>
             </div>
           );

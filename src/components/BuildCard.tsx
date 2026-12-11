@@ -31,6 +31,7 @@ import {
 } from '../utils/pngExport';
 import { type AppTheme, DEFAULT_SPLASH_POSITION } from '../utils/storage';
 import { EnkaImage } from './EnkaImage';
+import { ConstellationStrip } from './ConstellationStrip';
 import { LandscapePngSheet } from './LandscapePngSheet';
 
 interface BuildCardProps {
@@ -404,6 +405,14 @@ export const BuildCard: React.FC<BuildCardProps> = ({
                     Adjust
                   </button>
                 )}
+                {!isRepositioning && build.constellations && build.constellations.length > 0 && (
+                  <div onPointerDown={(e) => e.stopPropagation()} className="mt-1">
+                    <ConstellationStrip
+                      constellations={build.constellations}
+                      size="lg"
+                    />
+                  </div>
+                )}
               </div>
             </div>
 
@@ -673,7 +682,11 @@ export const BuildCard: React.FC<BuildCardProps> = ({
                 return (
                   <div
                     key={`${art.slot}-${art.itemId}`}
-                    className="rounded-xl border border-white/10 bg-[#0f1524]/70 px-3 py-2 backdrop-blur-2xl transition hover:border-white/20 light:border-slate-200/90 light:bg-white/75 light:hover:border-slate-300"
+                    className={`rounded-xl border px-3 py-2 backdrop-blur-2xl transition ${
+                      art.isOffPiece
+                        ? 'border-amber-400/35 bg-[#0f1524]/75 ring-1 ring-amber-400/15 hover:border-amber-400/55 light:border-amber-400/75 light:bg-amber-50/45 light:ring-amber-300/40'
+                        : 'border-white/10 bg-[#0f1524]/70 hover:border-white/20 light:border-slate-200/90 light:bg-white/75 light:hover:border-slate-300'
+                    }`}
                   >
                     <div className="flex items-center gap-2.5">
                       {/* Artifact Icon & Main Stat */}
@@ -694,6 +707,11 @@ export const BuildCard: React.FC<BuildCardProps> = ({
                             {art.name} · {art.setName}
                           </span>
                           <div className="flex shrink-0 items-center gap-1">
+                            {art.isOffPiece && (
+                              <span className="rounded-md border border-amber-400/40 bg-amber-500/15 px-1.5 py-0 text-[9px] font-bold tracking-wide text-amber-300 uppercase light:border-amber-400 light:bg-amber-100 light:text-amber-800">
+                                Off-Piece
+                              </span>
+                            )}
                             <span
                               className={`rounded-md border px-1.5 py-0 font-mono text-[10px] font-bold tabular-nums ${getPieceCvBadgeClass(art.critValue)}`}
                             >
@@ -743,12 +761,19 @@ export const BuildCard: React.FC<BuildCardProps> = ({
                             >
                               {sub.shortLabel}
                             </span>
-                            <span
-                              className={`shrink-0 font-mono font-semibold tabular-nums ${
-                                isHighlighted ? 'text-white light:text-slate-900' : 'text-slate-300 light:text-slate-700'
-                              }`}
-                            >
-                              +{sub.formattedValue}
+                            <span className="flex shrink-0 items-center gap-1 font-mono tabular-nums">
+                              {sub.rollCount > 1 && (
+                                <span className="text-[9px] font-medium text-slate-500 light:text-slate-400">
+                                  &times;{sub.rollCount}
+                                </span>
+                              )}
+                              <span
+                                className={`font-semibold ${
+                                  isHighlighted ? 'text-white light:text-slate-900' : 'text-slate-300 light:text-slate-700'
+                                }`}
+                              >
+                                +{sub.formattedValue}
+                              </span>
                             </span>
                           </button>
                         );

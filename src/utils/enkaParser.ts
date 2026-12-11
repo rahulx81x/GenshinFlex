@@ -6,6 +6,7 @@ import type {
   GenshinElement,
   ParsedArtifact,
   ParsedCharacterBuild,
+  ParsedConstellation,
   ParsedSetBonus,
   ParsedSubstat,
   ParsedTalent,
@@ -610,6 +611,20 @@ export function parseAvatarBuild(
   }
   setBonuses.sort((a, b) => b.activePieces - a.activePieces);
 
+  const fourPieceSet = setBonuses.find((b) => b.activePieces === 4)?.name;
+  if (fourPieceSet) {
+    for (const art of artifacts) {
+      art.isOffPiece = art.setName !== fourPieceSet;
+    }
+  }
+
+  const rawConsts = charMeta?.Consts ?? [];
+  const constellations: ParsedConstellation[] = Array.from({ length: 6 }, (_, idx) => ({
+    level: idx + 1,
+    icon: rawConsts[idx] ?? '',
+    unlocked: idx < constellation,
+  }));
+
   const totalCritValue = Number(
     artifacts.reduce((sum, art) => sum + art.critValue, 0).toFixed(1)
   );
@@ -622,6 +637,7 @@ export function parseAvatarBuild(
     level,
     maxLevel,
     constellation,
+    constellations,
     friendship,
     sideIcon,
     splashIcon,

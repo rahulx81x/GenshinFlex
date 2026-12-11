@@ -8,7 +8,7 @@ import type {
   StoreCharacter,
 } from '../types/enka';
 
-export const STORE_CACHE_KEY = 'genshin_flex_store_v4';
+export const STORE_CACHE_KEY = 'genshin_flex_store_v5';
 export const ACTIVE_UID_KEY = 'genshin_flex_uid';
 export const LIVE_CACHE_PREFIX = 'genshin_flex_live_';
 export const ARCHIVE_CACHE_PREFIX = 'genshin_flex_archive_';
@@ -90,6 +90,7 @@ function compactCharactersForStorage(
       SideIconName: c.SideIconName,
       QualityType: c.QualityType,
       Costumes: c.Costumes,
+      Consts: c.Consts,
     };
   }
   return out;
@@ -101,6 +102,7 @@ export function saveGameStore(store: CachedGameStore): boolean {
     localStorage.removeItem('genshin_flex_store_v1');
     localStorage.removeItem('genshin_flex_store_v2');
     localStorage.removeItem('genshin_flex_store_v3');
+    localStorage.removeItem('genshin_flex_store_v4');
   } catch {
     /* ignore */
   }

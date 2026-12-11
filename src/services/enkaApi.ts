@@ -252,6 +252,12 @@ interface YattaAvatarPayload {
         icon?: string;
       }
     >;
+    constellation?: Record<
+      string,
+      {
+        icon?: string;
+      }
+    >;
   };
 }
 
@@ -399,6 +405,11 @@ export async function hydrateMissingStoreData(
             ? d.icon.replace(/^UI_AvatarIcon_(?!Side_)/, 'UI_AvatarIcon_Side_')
             : undefined;
 
+          const constsList = Object.entries(d.constellation ?? {})
+            .sort(([a], [b]) => Number(a) - Number(b))
+            .map(([, entry]) => entry?.icon)
+            .filter((ic): ic is string => Boolean(ic));
+
           addedChars[String(av.avatarId)] = {
             Element: d.element,
             NameTextMapHash: nameHash,
@@ -406,6 +417,7 @@ export async function hydrateMissingStoreData(
             QualityType: d.rank === 4 ? 'QUALITY_PURPLE' : 'QUALITY_ORANGE',
             SkillOrder: skillIds.slice(0, 3),
             Skills: skillsMap,
+            Consts: constsList.length > 0 ? constsList : undefined,
           };
           break;
         } catch {

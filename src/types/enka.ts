@@ -190,6 +190,7 @@ export interface ParsedArtifact {
   mainValue: number;
   formattedMainValue: string;
   critValue: number;
+  isOffPiece?: boolean;
   substats: ParsedSubstat[];
 }
 
@@ -229,6 +230,12 @@ export interface SplashPosition {
   scale: number;
 }
 
+export interface ParsedConstellation {
+  level: number;
+  icon: string;
+  unlocked: boolean;
+}
+
 export interface ParsedCharacterBuild {
   avatarId: number;
   name: string;
@@ -237,6 +244,7 @@ export interface ParsedCharacterBuild {
   level: number;
   maxLevel: number;
   constellation: number;
+  constellations: ParsedConstellation[];
   friendship: number;
   sideIcon: string;
   splashIcon: string;
