@@ -43,72 +43,72 @@ export const ELEMENT_STYLES: Record<
     color: '#fb7185',
     border: 'border-rose-500/50',
     ring: 'ring-rose-500/40',
-    badge: 'bg-rose-500/15 text-rose-300 border-rose-500/30',
+    badge: 'bg-rose-500/15 text-rose-300 border-rose-500/30 light:bg-rose-500/12 light:text-rose-700 light:border-rose-500/35',
     glow: 'radial-gradient(circle at 50% 45%, rgba(244, 63, 94, 0.28), transparent 68%)',
-    text: 'text-rose-400',
+    text: 'text-rose-400 light:text-rose-600',
     bgSoft: 'bg-rose-500/10',
   },
   Hydro: {
     color: '#38bdf8',
     border: 'border-sky-500/50',
     ring: 'ring-sky-500/40',
-    badge: 'bg-sky-500/15 text-sky-300 border-sky-500/30',
+    badge: 'bg-sky-500/15 text-sky-300 border-sky-500/30 light:bg-sky-500/12 light:text-sky-700 light:border-sky-500/35',
     glow: 'radial-gradient(circle at 50% 45%, rgba(56, 189, 248, 0.28), transparent 68%)',
-    text: 'text-sky-400',
+    text: 'text-sky-400 light:text-sky-600',
     bgSoft: 'bg-sky-500/10',
   },
   Anemo: {
     color: '#34d399',
     border: 'border-emerald-400/50',
     ring: 'ring-emerald-400/40',
-    badge: 'bg-emerald-500/15 text-emerald-300 border-emerald-400/30',
+    badge: 'bg-emerald-500/15 text-emerald-300 border-emerald-400/30 light:bg-emerald-500/12 light:text-emerald-700 light:border-emerald-500/35',
     glow: 'radial-gradient(circle at 50% 45%, rgba(52, 211, 153, 0.26), transparent 68%)',
-    text: 'text-emerald-400',
+    text: 'text-emerald-400 light:text-emerald-600',
     bgSoft: 'bg-emerald-500/10',
   },
   Electro: {
     color: '#c084fc',
     border: 'border-purple-500/50',
     ring: 'ring-purple-500/40',
-    badge: 'bg-purple-500/15 text-purple-300 border-purple-500/30',
+    badge: 'bg-purple-500/15 text-purple-300 border-purple-500/30 light:bg-purple-500/12 light:text-purple-700 light:border-purple-500/35',
     glow: 'radial-gradient(circle at 50% 45%, rgba(168, 85, 247, 0.28), transparent 68%)',
-    text: 'text-purple-400',
+    text: 'text-purple-400 light:text-purple-600',
     bgSoft: 'bg-purple-500/10',
   },
   Dendro: {
     color: '#a3e635',
     border: 'border-lime-500/50',
     ring: 'ring-lime-500/40',
-    badge: 'bg-lime-500/15 text-lime-300 border-lime-500/30',
+    badge: 'bg-lime-500/15 text-lime-300 border-lime-500/30 light:bg-lime-500/15 light:text-lime-700 light:border-lime-600/35',
     glow: 'radial-gradient(circle at 50% 45%, rgba(132, 204, 22, 0.25), transparent 68%)',
-    text: 'text-lime-400',
+    text: 'text-lime-400 light:text-lime-700',
     bgSoft: 'bg-lime-500/10',
   },
   Cryo: {
     color: '#67e8f9',
     border: 'border-cyan-400/50',
     ring: 'ring-cyan-400/40',
-    badge: 'bg-cyan-500/15 text-cyan-200 border-cyan-400/30',
+    badge: 'bg-cyan-500/15 text-cyan-200 border-cyan-400/30 light:bg-cyan-500/12 light:text-cyan-700 light:border-cyan-500/35',
     glow: 'radial-gradient(circle at 50% 45%, rgba(34, 211, 238, 0.26), transparent 68%)',
-    text: 'text-cyan-300',
+    text: 'text-cyan-300 light:text-cyan-700',
     bgSoft: 'bg-cyan-500/10',
   },
   Geo: {
     color: '#fbbf24',
     border: 'border-amber-500/50',
     ring: 'ring-amber-500/40',
-    badge: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+    badge: 'bg-amber-500/15 text-amber-300 border-amber-500/30 light:bg-amber-500/12 light:text-amber-700 light:border-amber-500/35',
     glow: 'radial-gradient(circle at 50% 45%, rgba(245, 158, 11, 0.26), transparent 68%)',
-    text: 'text-amber-400',
+    text: 'text-amber-400 light:text-amber-700',
     bgSoft: 'bg-amber-500/10',
   },
   Unknown: {
     color: '#94a3b8',
     border: 'border-slate-500/50',
     ring: 'ring-slate-500/40',
-    badge: 'bg-slate-500/15 text-slate-300 border-slate-500/30',
+    badge: 'bg-slate-500/15 text-slate-300 border-slate-500/30 light:bg-slate-500/12 light:text-slate-700 light:border-slate-400/50',
     glow: 'radial-gradient(circle at 50% 45%, rgba(148, 163, 184, 0.2), transparent 68%)',
-    text: 'text-slate-300',
+    text: 'text-slate-300 light:text-slate-600',
     bgSoft: 'bg-slate-500/10',
   },
 };
@@ -192,13 +192,28 @@ const SLOT_LABELS: Record<ArtifactSlotKey, string> = {
   EQUIP_DRESS: 'Circlet',
 };
 
-const FALLBACK_CHAR_NAMES: Record<number, { name: string; element: GenshinElement; sideIcon: string }> = {
-  10000002: { name: 'Kamisato Ayaka', element: 'Cryo', sideIcon: 'UI_AvatarIcon_Side_Ayaka' },
-  10000052: { name: 'Raiden Shogun', element: 'Electro', sideIcon: 'UI_AvatarIcon_Side_Shougun' },
-  10000087: { name: 'Neuvillette', element: 'Hydro', sideIcon: 'UI_AvatarIcon_Side_Neuvillette' },
-  10000089: { name: 'Furina', element: 'Hydro', sideIcon: 'UI_AvatarIcon_Side_Furina' },
-  10000096: { name: 'Arlecchino', element: 'Pyro', sideIcon: 'UI_AvatarIcon_Side_Arlecchino' },
-};
+export function extractReliquarySetId(icon?: string): string | null {
+  if (!icon) return null;
+  const match = /^UI_RelicIcon_(\d+)_\d+$/i.exec(icon);
+  return match ? match[1] : null;
+}
+
+export function deriveAvatarFallbackIcon(sideIcon: string): string {
+  if (!sideIcon) return '';
+  return sideIcon.replace('UI_AvatarIcon_Side_', 'UI_AvatarIcon_');
+}
+
+function deriveSplashIcon(sideIcon: string, costumeArt?: string): string {
+  if (costumeArt) return costumeArt;
+  if (!sideIcon) return '';
+  if (sideIcon.includes('UI_AvatarIcon_Side_')) {
+    return sideIcon.replace('UI_AvatarIcon_Side_', 'UI_Gacha_AvatarImg_');
+  }
+  if (sideIcon.includes('UI_AvatarIcon_')) {
+    return sideIcon.replace('UI_AvatarIcon_', 'UI_Gacha_AvatarImg_');
+  }
+  return sideIcon;
+}
 
 export function decodeAppendPropId(id: number): SubstatRoll | null {
   const propCode = Math.floor((id % 1000) / 10);
@@ -250,46 +265,65 @@ export function getTotalCvTier(cv: number): {
     return {
       label: 'Prismatic',
       badgeClass:
-        'bg-gradient-to-r from-rose-500/25 via-fuchsia-500/25 to-amber-400/25 text-rose-200 border-rose-400/50 shadow-[0_0_20px_rgba(244,63,94,0.28)]',
-      glowClass: 'text-rose-300',
+        'bg-gradient-to-r from-rose-500/25 via-fuchsia-500/25 to-amber-400/25 text-rose-200 border-rose-400/50 shadow-[0_0_20px_rgba(244,63,94,0.28)] light:from-rose-500/15 light:via-fuchsia-500/15 light:to-amber-400/15 light:text-rose-700 light:border-rose-400/60 light:shadow-[0_4px_16px_rgba(244,63,94,0.14)]',
+      glowClass: 'text-rose-300 light:text-rose-600',
     };
   }
   if (cv >= 210) {
     return {
       label: 'Gold',
       badgeClass:
-        'bg-amber-500/20 text-amber-200 border-amber-400/50 shadow-[0_0_16px_rgba(245,158,11,0.22)]',
-      glowClass: 'text-amber-300',
+        'bg-amber-500/20 text-amber-200 border-amber-400/50 shadow-[0_0_16px_rgba(245,158,11,0.22)] light:bg-amber-500/12 light:text-amber-800 light:border-amber-500/45 light:shadow-[0_4px_14px_rgba(245,158,11,0.12)]',
+      glowClass: 'text-amber-300 light:text-amber-600',
     };
   }
   if (cv >= 180) {
     return {
       label: 'Purple',
-      badgeClass: 'bg-purple-500/20 text-purple-200 border-purple-400/45',
-      glowClass: 'text-purple-300',
+      badgeClass:
+        'bg-purple-500/20 text-purple-200 border-purple-400/45 light:bg-purple-500/12 light:text-purple-700 light:border-purple-400/50',
+      glowClass: 'text-purple-300 light:text-purple-600',
     };
   }
   return {
     label: 'Blue',
-    badgeClass: 'bg-sky-500/20 text-sky-200 border-sky-400/40',
-    glowClass: 'text-sky-300',
+    badgeClass:
+      'bg-sky-500/20 text-sky-200 border-sky-400/40 light:bg-sky-500/12 light:text-sky-700 light:border-sky-400/50',
+    glowClass: 'text-sky-300 light:text-sky-600',
   };
 }
 
 export function getPieceCvBadgeClass(cv: number): string {
   if (cv >= 50) {
-    return 'bg-rose-500/20 text-rose-200 border-rose-400/50 shadow-[0_0_12px_rgba(244,63,94,0.25)]';
+    return 'bg-rose-500/20 text-rose-200 border-rose-400/50 shadow-[0_0_12px_rgba(244,63,94,0.25)] light:bg-rose-500/12 light:text-rose-700 light:border-rose-400/55 light:shadow-none';
   }
   if (cv >= 40) {
-    return 'bg-amber-500/20 text-amber-200 border-amber-400/50';
+    return 'bg-amber-500/20 text-amber-200 border-amber-400/50 light:bg-amber-500/12 light:text-amber-700 light:border-amber-500/50';
   }
   if (cv >= 30) {
-    return 'bg-purple-500/20 text-purple-200 border-purple-400/40';
+    return 'bg-purple-500/20 text-purple-200 border-purple-400/40 light:bg-purple-500/12 light:text-purple-700 light:border-purple-400/50';
   }
   if (cv >= 20) {
-    return 'bg-sky-500/15 text-sky-300 border-sky-400/30';
+    return 'bg-sky-500/15 text-sky-300 border-sky-400/30 light:bg-sky-500/10 light:text-sky-700 light:border-sky-400/45';
   }
-  return 'bg-slate-800/80 text-slate-400 border-slate-700/60';
+  return 'bg-slate-800/80 text-slate-400 border-slate-700/60 light:bg-slate-200/80 light:text-slate-600 light:border-slate-300';
+}
+
+export function getRollPipClass(tier: SubstatRoll['tier'], isHighlighted: boolean): string {
+  if (!isHighlighted) {
+    return 'bg-slate-600/50 text-slate-400';
+  }
+  switch (tier) {
+    case 4:
+      return 'bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.75)]';
+    case 3:
+      return 'bg-sky-400 shadow-[0_0_6px_rgba(56,189,248,0.55)]';
+    case 2:
+      return 'bg-emerald-400/85';
+    case 1:
+    default:
+      return 'bg-slate-400/80';
+  }
 }
 
 export function getDefaultHighlightedSubstats(build: ParsedCharacterBuild): string[] {
@@ -401,29 +435,24 @@ export function parseAvatarBuild(
   archivedAt?: number
 ): ParsedCharacterBuild {
   const charMeta = resolveCharacterMeta(avatar, store);
-  const fallback = FALLBACK_CHAR_NAMES[avatar.avatarId];
 
   const element: GenshinElement =
     (charMeta?.Element ? ELEMENT_MAP[charMeta.Element] : undefined) ??
-    fallback?.element ??
     'Unknown';
 
   const name = resolveLoc(
     charMeta?.NameTextMapHash,
     store,
-    fallback?.name ?? `Character #${avatar.avatarId}`
+    `Character #${avatar.avatarId}`
   );
 
   const costume = avatar.costumeId ? charMeta?.Costumes?.[String(avatar.costumeId)] : undefined;
   const sideIcon =
     costume?.sideIconName ??
     charMeta?.SideIconName ??
-    fallback?.sideIcon ??
-    'UI_AvatarIcon_Side_PlayerBoy';
+    '';
 
-  const splashIcon =
-    costume?.art ??
-    sideIcon.replace('UI_AvatarIcon_Side_', 'UI_Gacha_AvatarImg_');
+  const splashIcon = deriveSplashIcon(sideIcon, costume?.art);
 
   const rarity = charMeta?.QualityType === 'QUALITY_PURPLE' ? 4 : 5;
   const level = parseInt(avatar.propMap?.['4001']?.ival ?? '90', 10) || 1;
@@ -501,7 +530,13 @@ export function parseAvatarBuild(
       };
     } else if (item.flat?.itemType === 'ITEM_RELIQUARY' && item.reliquary) {
       const slot = item.flat.equipType ?? 'EQUIP_BRACER';
-      const setName = resolveLoc(item.flat.setNameTextMapHash, store, 'Artifact Set');
+      const setId = extractReliquarySetId(item.flat.icon);
+      const yattaSet = setId ? store?.reliquarySets?.[setId] : undefined;
+      const setName = resolveLoc(
+        item.flat.setNameTextMapHash,
+        store,
+        yattaSet?.name ?? 'Artifact Set'
+      );
       setCounts.set(setName, (setCounts.get(setName) ?? 0) + 1);
 
       // Decode appendPropIdList into individual rolls grouped by prop
@@ -543,7 +578,11 @@ export function parseAvatarBuild(
         itemId: item.itemId,
         slot,
         slotLabel: SLOT_LABELS[slot] ?? 'Artifact',
-        name: resolveLoc(item.flat.nameTextMapHash, store, SLOT_LABELS[slot] ?? 'Artifact'),
+        name: resolveLoc(
+          item.flat.nameTextMapHash,
+          store,
+          yattaSet?.pieces?.[slot] ?? SLOT_LABELS[slot] ?? 'Artifact'
+        ),
         setName,
         icon: item.flat.icon,
         rarity: item.flat.rankLevel ?? 5,

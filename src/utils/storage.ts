@@ -4,13 +4,34 @@ import type {
   CachedLivePayload,
   EnkaAvatarInfo,
   EnkaResponse,
+  SplashPosition,
+  StoreCharacter,
 } from '../types/enka';
 
-export const STORE_CACHE_KEY = 'genshin_flex_store_v2';
+export const STORE_CACHE_KEY = 'genshin_flex_store_v4';
 export const ACTIVE_UID_KEY = 'genshin_flex_uid';
 export const LIVE_CACHE_PREFIX = 'genshin_flex_live_';
 export const ARCHIVE_CACHE_PREFIX = 'genshin_flex_archive_';
 export const RV_HIGHLIGHT_PREFIX = 'genshin_flex_rv_';
+export const SPLASH_POS_PREFIX = 'genshin_flex_splash_';
+export const THEME_KEY = 'genshin_flex_theme';
+
+export type AppTheme = 'dark' | 'light';
+
+export function getSavedTheme(): AppTheme {
+  try {
+    const val = localStorage.getItem(THEME_KEY);
+    return val === 'light' ? 'light' : 'dark';
+  } catch {
+    return 'dark';
+  }
+}
+
+export function saveTheme(theme: AppTheme): void {
+  safeSetItem(THEME_KEY, theme);
+}
+
+export const DEFAULT_SPLASH_POSITION: SplashPosition = { x: 0, y: 0, scale: 1.15 };
 
 export const STORE_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
 
@@ -37,23 +58,59 @@ function safeSetItem(key: string, value: string): boolean {
 export function getCachedGameStore(): CachedGameStore | null {
   const parsed = safeParseJson<CachedGameStore>(localStorage.getItem(STORE_CACHE_KEY));
   if (!parsed || typeof parsed.fetchedAt !== 'number') return null;
-  if (!parsed.characters || !parsed.loc) return null;
+  if (!parsed.characters || Object.keys(parsed.characters).length === 0) return null;
+  if (!parsed.loc) {
+    parsed.loc = {};
+  }
   return parsed;
 }
 
 export function isGameStoreFresh(store: CachedGameStore | null): boolean {
-  if (!store) return false;
+  if (
+    !store ||
+    Object.keys(store.characters).length === 0 ||
+    Object.keys(store.loc).length < 500
+  ) {
+    return false;
+  }
   return Date.now() - store.fetchedAt < STORE_TTL_MS;
 }
 
+function compactCharactersForStorage(
+  characters: Record<string, StoreCharacter>
+): Record<string, StoreCharacter> {
+  const out: Record<string, StoreCharacter> = {};
+  for (const [id, c] of Object.entries(characters)) {
+    out[id] = {
+      Element: c.Element,
+      SkillOrder: c.SkillOrder,
+      Skills: c.Skills,
+      ProudMap: c.ProudMap,
+      NameTextMapHash: c.NameTextMapHash,
+      SideIconName: c.SideIconName,
+      QualityType: c.QualityType,
+      Costumes: c.Costumes,
+    };
+  }
+  return out;
+}
+
 export function saveGameStore(store: CachedGameStore): boolean {
-  // Drop the old (v1) cache key so it doesn't eat the localStorage quota.
+  // Drop older store cache keys so they don't consume localStorage quota.
   try {
     localStorage.removeItem('genshin_flex_store_v1');
+    localStorage.removeItem('genshin_flex_store_v2');
+    localStorage.removeItem('genshin_flex_store_v3');
   } catch {
     /* ignore */
   }
-  return safeSetItem(STORE_CACHE_KEY, JSON.stringify(store));
+  const leanStore: CachedGameStore = {
+    fetchedAt: store.fetchedAt,
+    characters: compactCharactersForStorage(store.characters),
+    loc: store.loc,
+    reliquarySets: store.reliquarySets,
+  };
+  return safeSetItem(STORE_CACHE_KEY, JSON.stringify(leanStore));
 }
 
 // 2. Active UID & Live Payload Cache
@@ -139,6 +196,33 @@ export function saveHighlightedSubstats(avatarId: number, props: string[]): void
   safeSetItem(`${RV_HIGHLIGHT_PREFIX}${avatarId}`, JSON.stringify(props));
 }
 
+export function getSavedSplashPosition(avatarId: number): SplashPosition | null {
+  const parsed = safeParseJson<Partial<SplashPosition>>(
+    localStorage.getItem(`${SPLASH_POS_PREFIX}${avatarId}`)
+  );
+  if (
+    !parsed ||
+    typeof parsed.x !== 'number' ||
+    typeof parsed.y !== 'number' ||
+    typeof parsed.scale !== 'number'
+  ) {
+    return null;
+  }
+  return {
+    x: parsed.x,
+    y: parsed.y,
+    scale: parsed.scale,
+  };
+}
+
+export function saveSplashPosition(avatarId: number, pos: SplashPosition): void {
+  safeSetItem(`${SPLASH_POS_PREFIX}${avatarId}`, JSON.stringify(pos));
+}
+
+export function clearSplashPosition(avatarId: number): void {
+  localStorage.removeItem(`${SPLASH_POS_PREFIX}${avatarId}`);
+}
+
 // 4. Clear / Reset Controls
 export function clearActiveUid(uid?: string | null, wipeArchive = false): void {
   localStorage.removeItem(ACTIVE_UID_KEY);
@@ -158,7 +242,8 @@ export function clearAllCache(): void {
       key === ACTIVE_UID_KEY ||
       key.startsWith(LIVE_CACHE_PREFIX) ||
       key.startsWith(ARCHIVE_CACHE_PREFIX) ||
-      key.startsWith(RV_HIGHLIGHT_PREFIX)
+      key.startsWith(RV_HIGHLIGHT_PREFIX) ||
+      key.startsWith(SPLASH_POS_PREFIX)
     ) {
       keysToRemove.push(key);
     }
@@ -187,7 +272,8 @@ export function getCacheStats(): {
       key === ACTIVE_UID_KEY ||
       key.startsWith(LIVE_CACHE_PREFIX) ||
       key.startsWith(ARCHIVE_CACHE_PREFIX) ||
-      key.startsWith(RV_HIGHLIGHT_PREFIX)
+      key.startsWith(RV_HIGHLIGHT_PREFIX) ||
+      key.startsWith(SPLASH_POS_PREFIX)
     ) {
       const val = localStorage.getItem(key) ?? '';
       approxBytes += (key.length + val.length) * 2;

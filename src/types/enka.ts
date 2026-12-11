@@ -132,6 +132,13 @@ export interface CachedGameStore {
   fetchedAt: number;
   characters: Record<string, StoreCharacter>;
   loc: Record<string, string>;
+  reliquarySets?: Record<
+    string,
+    {
+      name: string;
+      pieces?: Record<string, string>;
+    }
+  >;
 }
 
 export interface CachedLivePayload {
@@ -214,6 +221,12 @@ export interface ParsedSetBonus {
   name: string;
   count: number;
   activePieces: 2 | 4;
+}
+
+export interface SplashPosition {
+  x: number;
+  y: number;
+  scale: number;
 }
 
 export interface ParsedCharacterBuild {

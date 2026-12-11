@@ -1,8 +1,14 @@
 @import "tailwindcss";
 
+@custom-variant light (&:where(.light, .light *));
+
 @layer base {
   :root {
     color-scheme: dark;
+  }
+
+  html.light {
+    color-scheme: light;
   }
 
   body {
@@ -12,6 +18,14 @@
       radial-gradient(ellipse 80% 50% at 50% -15%, rgba(56, 189, 248, 0.08), transparent),
       radial-gradient(ellipse 60% 40% at 85% 10%, rgba(168, 85, 247, 0.06), transparent);
     min-height: 100vh;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  html.light body {
+    background-color: #f1f5f9;
+    background-image:
+      radial-gradient(ellipse 80% 50% at 50% -15%, rgba(14, 165, 233, 0.10), transparent),
+      radial-gradient(ellipse 60% 40% at 85% 10%, rgba(99, 102, 241, 0.08), transparent);
   }
 }
 
@@ -42,4 +56,13 @@
 }
 .sleek-scrollbar::-webkit-scrollbar-thumb:hover {
   background: rgba(148, 163, 184, 0.45);
+}
+html.light .sleek-scrollbar::-webkit-scrollbar-track {
+  background: rgba(226, 232, 240, 0.8);
+}
+html.light .sleek-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.35);
+}
+html.light .sleek-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.55);
 }

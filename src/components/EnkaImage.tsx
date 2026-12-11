@@ -1,26 +1,72 @@
-import React, { useEffect, useState } from 'react';
-import { getFallbackUiImageUrl, getUiImageUrl } from '../services/enkaApi';
+import React, { useMemo, useState } from 'react';
+import {
+  getFallbackUiImageUrl,
+  getProxyUiImageUrl,
+  getProxyYattaUiImageUrl,
+  getUiImageUrl,
+} from '../services/enkaApi';
 
 interface EnkaImageProps {
   icon: string;
   alt: string;
   className?: string;
+  style?: React.CSSProperties;
+  draggable?: boolean;
   fallbackText?: string;
+  fallbackIcon?: string;
+  eager?: boolean;
+}
+
+interface ImageCandidate {
+  url: string;
+  cors: boolean;
 }
 
 export const EnkaImage: React.FC<EnkaImageProps> = ({
   icon,
   alt,
   className = '',
+  style,
+  draggable,
   fallbackText,
+  fallbackIcon,
+  eager = false,
 }) => {
-  const [stage, setStage] = useState<'primary' | 'fallback' | 'failed'>('primary');
+  const currentKey = `${icon}|${fallbackIcon ?? ''}|${eager ? '1' : '0'}`;
+  const [attempt, setAttempt] = useState<{ key: string; index: number }>({
+    key: currentKey,
+    index: 0,
+  });
 
-  useEffect(() => {
-    setStage('primary');
-  }, [icon]);
+  const candidates = useMemo<ImageCandidate[]>(() => {
+    const list: ImageCandidate[] = [];
+    const icons = [icon];
+    if (fallbackIcon && fallbackIcon !== icon) {
+      icons.push(fallbackIcon);
+    }
 
-  if (!icon || stage === 'failed') {
+    for (const ic of icons) {
+      if (!ic) continue;
+      if (eager) {
+        // Prefer same-origin proxies for canvas/PNG export to avoid CORS tainting
+        list.push({ url: getProxyUiImageUrl(ic), cors: false });
+        list.push({ url: getProxyYattaUiImageUrl(ic), cors: false });
+        list.push({ url: getUiImageUrl(ic), cors: true });
+      } else {
+        // Direct CDN without crossOrigin first, then same-origin proxy fallbacks
+        list.push({ url: getUiImageUrl(ic), cors: false });
+        list.push({ url: getFallbackUiImageUrl(ic), cors: false });
+        list.push({ url: getProxyUiImageUrl(ic), cors: false });
+        list.push({ url: getProxyYattaUiImageUrl(ic), cors: false });
+      }
+    }
+    return list;
+  }, [icon, fallbackIcon, eager]);
+
+  const activeIndex = attempt.key === currentKey ? attempt.index : 0;
+  const candidate = candidates[activeIndex];
+
+  if (!icon || !candidate) {
     return (
       <div
         className={`flex items-center justify-center bg-slate-800/70 text-xs font-semibold text-slate-400 ${className}`}
@@ -31,22 +77,19 @@ export const EnkaImage: React.FC<EnkaImageProps> = ({
     );
   }
 
-  const src =
-    stage === 'primary' ? getUiImageUrl(icon) : getFallbackUiImageUrl(icon);
-
   return (
     <img
-      src={src}
+      key={candidate.url}
+      src={candidate.url}
       alt={alt}
-      crossOrigin="anonymous"
-      loading="lazy"
+      style={style}
+      draggable={draggable}
+      crossOrigin={candidate.cors ? 'anonymous' : undefined}
+      loading={eager ? 'eager' : 'lazy'}
+      decoding={eager ? 'sync' : 'async'}
       className={className}
       onError={() => {
-        if (stage === 'primary') {
-          setStage('fallback');
-        } else {
-          setStage('failed');
-        }
+        setAttempt({ key: currentKey, index: activeIndex + 1 });
       }}
     />
   );
