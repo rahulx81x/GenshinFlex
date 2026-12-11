@@ -576,13 +576,21 @@ export function parseAvatarBuild(
   const skillOrder =
     charMeta?.SkillOrder ??
     orderAvatarSkillIds(avatar.skillLevelMap);
-  const talents: ParsedTalent[] = skillOrder.slice(0, 3).map((skillId) => {
+  const fallbackExtraEntries = Object.entries(avatar.proudSkillExtraLevelMap ?? {}).sort(
+    ([a], [b]) => Number(a) - Number(b)
+  );
+  const hasProudMap = Boolean(charMeta?.ProudMap && Object.keys(charMeta.ProudMap).length > 0);
+  const talents: ParsedTalent[] = skillOrder.slice(0, 3).map((skillId, idx) => {
     const baseLevel = avatar.skillLevelMap?.[String(skillId)] ?? 1;
     const proudGroupId = charMeta?.ProudMap?.[String(skillId)];
-    const extraLevel =
+    let extraLevel =
       proudGroupId !== undefined
         ? avatar.proudSkillExtraLevelMap?.[String(proudGroupId)] ?? 0
         : 0;
+    if (!hasProudMap && extraLevel === 0 && fallbackExtraEntries.length >= 2) {
+      if (idx === 1) extraLevel = fallbackExtraEntries[0]?.[1] ?? 0;
+      else if (idx === 2) extraLevel = fallbackExtraEntries[1]?.[1] ?? 0;
+    }
     return {
       id: skillId,
       icon: charMeta?.Skills?.[String(skillId)] ?? '',
@@ -614,6 +622,7 @@ export function parseAvatarBuild(
   let weapon: ParsedWeapon | null = null;
   const artifacts: ParsedArtifact[] = [];
   const setCounts = new Map<string, number>();
+  const setIdByName = new Map<string, string>();
 
   for (const item of avatar.equipList ?? []) {
     if (item.flat?.itemType === 'ITEM_WEAPON' && item.weapon) {
@@ -649,6 +658,9 @@ export function parseAvatarBuild(
         yattaSet?.name ?? 'Artifact Set'
       );
       setCounts.set(setName, (setCounts.get(setName) ?? 0) + 1);
+      if (setId && !setIdByName.has(setName)) {
+        setIdByName.set(setName, setId);
+      }
 
       // Decode appendPropIdList into individual rolls grouped by prop
       const rollsByProp = new Map<string, SubstatRoll[]>();
@@ -714,10 +726,11 @@ export function parseAvatarBuild(
 
   const setBonuses: ParsedSetBonus[] = [];
   for (const [setName, count] of setCounts.entries()) {
+    const resolvedSetId = setIdByName.get(setName);
     if (count >= 4) {
-      setBonuses.push({ name: setName, count, activePieces: 4 });
+      setBonuses.push({ name: setName, setId: resolvedSetId, count, activePieces: 4 });
     } else if (count >= 2) {
-      setBonuses.push({ name: setName, count, activePieces: 2 });
+      setBonuses.push({ name: setName, setId: resolvedSetId, count, activePieces: 2 });
     }
   }
   setBonuses.sort((a, b) => b.activePieces - a.activePieces);

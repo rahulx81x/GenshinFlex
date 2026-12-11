@@ -5,12 +5,12 @@ export function getLandscapeCanvasSize(buildCount: number): {
   height: number;
 } {
   if (buildCount <= 1) {
-    return { width: 1480, height: 620 };
+    return { width: 1480, height: 590 };
   }
   if (buildCount === 2) {
-    return { width: 1840, height: 800 };
+    return { width: 1840, height: 760 };
   }
-  return { width: 1920, height: 980 };
+  return { width: 1920, height: 950 };
 }
 
 function waitForSingleImage(img: HTMLImageElement, timeoutMs: number): Promise<void> {

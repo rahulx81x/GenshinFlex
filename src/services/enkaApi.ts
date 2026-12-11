@@ -151,7 +151,7 @@ export async function loadGameStore(forceRefresh = false): Promise<CachedGameSto
     const rawLoc = locRes.status === 'fulfilled' ? locRes.value : null;
     const loc = rawLoc
       ? ((rawLoc as Record<string, Record<string, string>>).en ??
-          (rawLoc as unknown as Record<string, string>))
+        (rawLoc as unknown as Record<string, string>))
       : (cached?.loc ?? {});
 
     const store: CachedGameStore = {
@@ -334,19 +334,41 @@ export interface ReliquaryDetailData {
   suit: Record<string, { name: string; description: string; icon?: string }>;
 }
 
+export interface WeaponDetailData {
+  id: number;
+  name: string;
+  type?: string;
+  description: string;
+  affixes: Array<{
+    name: string;
+    upgradeDescriptions: Record<number, string>;
+  }>;
+}
+
 export function cleanGenshinMarkup(raw?: string): string {
   if (!raw) return '';
   return raw
-    .replace(/\{LAYOUT_MOBILE#[^}]*\}\{LAYOUT_PC#([^}]*)\}\{LAYOUT_PS#[^}]*\}/g, '$1')
-    .replace(/\{LAYOUT_[A-Z]+#([^}]*)\}/g, '$1')
-    .replace(/<color=[^>]+>/gi, '')
-    .replace(/<\/color>/gi, '')
-    .replace(/<\/?i>/gi, '')
+    .replace(/^#/, '')
+    .replace(/\{NON_BREAK_SPACE\}/gi, ' ')
+    .replace(/\{LINK#[^}]*\}([\s\S]*?)\{\/LINK\}/gi, '$1')
+    .replace(/\{\/?LINK(?:#[^}]*)?\}/gi, '')
+    .replace(/\{LAYOUT_MOBILE#[^}]*\}/gi, '')
+    .replace(/\{LAYOUT_PS\d*#[^}]*\}/gi, '')
+    .replace(/\{LAYOUT_[A-Z0-9_]+#([^}]*)\}/gi, '$1')
+    .replace(/\{M#([^}]*)\}\{F#[^}]*\}/gi, '$1')
+    .replace(/\{F#[^}]*\}\{M#([^}]*)\}/gi, '$1')
+    .replace(/\{[MF]#([^}]*)\}/gi, '$1')
+    .replace(/\{REALNAME\[ID\(2\)[^\]]*\]\}/gi, 'Wanderer')
+    .replace(/\{REALNAME\[[^\]]*\]\}/gi, 'Traveler')
+    .replace(/\{NICKNAME\}/gi, 'Traveler')
+    .replace(/\{SPRITE_PRESET#[^}]*\}/gi, '')
+    .replace(/<\/?(?:color|i|b|u)(?:=[^>]+)?>/gi, '')
     .replace(/\\n/g, '\n')
+    .replace(/\n{3,}/g, '\n\n')
     .trim();
 }
 
-function formatSingleParam(val: number, fmt: string): string {
+function formatSingleParam(val: number, fmt = ''): string {
   if (!Number.isFinite(val)) return '—';
   switch (fmt.toUpperCase()) {
     case 'P':
@@ -377,9 +399,9 @@ export function formatTalentParamLines(
     const label = cleanGenshinMarkup(rawLabel);
     if (!label) continue;
     const formattedVal = cleanGenshinMarkup(
-      rawVal.replace(/\{param(\d+):([^}]+)\}/gi, (_, idxStr: string, fmt: string) => {
+      rawVal.replace(/\{param(\d+)(?::([^}]+))?\}/gi, (_, idxStr: string, fmt?: string) => {
         const idx = Number(idxStr) - 1;
-        return formatSingleParam(params[idx] ?? 0, fmt);
+        return formatSingleParam(params[idx] ?? 0, fmt ?? '');
       })
     );
     if (formattedVal) {
@@ -389,11 +411,27 @@ export function formatTalentParamLines(
   return rows;
 }
 
+type YattaWeaponUpgradeItem =
+  | string
+  | {
+      description?: string;
+      desc?: string;
+    };
+
 interface YattaWeaponPayload {
   response?: number;
   data?: {
     id?: number;
     name?: string;
+    type?: string;
+    description?: string;
+    affix?: Record<
+      string,
+      {
+        name?: string;
+        upgrade?: Record<string, YattaWeaponUpgradeItem> | YattaWeaponUpgradeItem[];
+      }
+    >;
   };
 }
 
@@ -486,7 +524,7 @@ export function findMissingStoreKeys(
     const charEntry = isTravelerAvatar(av.avatarId) && av.skillDepotId
       ? existingChars[storeKey]
       : (av.skillDepotId ? existingChars[`${av.avatarId}-${av.skillDepotId}`] : undefined) ??
-        existingChars[String(av.avatarId)];
+      existingChars[String(av.avatarId)];
 
     const missingConsts = !charEntry?.Consts || charEntry.Consts.length === 0;
     const missingCostume = Boolean(av.costumeId) && !hasCostumeInStore(existingChars, av.avatarId, av.costumeId);
@@ -534,6 +572,8 @@ const characterDetailCache = new Map<string, CharacterDetailData>();
 const characterDetailInflight = new Map<string, Promise<CharacterDetailData | null>>();
 const reliquaryDetailCache = new Map<string, ReliquaryDetailData>();
 const reliquaryDetailInflight = new Map<string, Promise<ReliquaryDetailData | null>>();
+const weaponDetailCache = new Map<number, WeaponDetailData>();
+const weaponDetailInflight = new Map<number, Promise<WeaponDetailData | null>>();
 
 function getDetailCacheKey(avatarId: number, element: GenshinElement): string {
   if (isTravelerAvatar(avatarId) && element !== 'Unknown') {
@@ -705,6 +745,79 @@ export async function prefetchCharacterDetailsList(
   );
 }
 
+export async function fetchWeaponDetails(weaponId: number): Promise<WeaponDetailData | null> {
+  if (!weaponId) return null;
+  const cached = weaponDetailCache.get(weaponId);
+  if (cached) return cached;
+
+  const existing = weaponDetailInflight.get(weaponId);
+  if (existing) return existing;
+
+  const promise = (async (): Promise<WeaponDetailData | null> => {
+    const urls = [
+      `/api/yatta-weapon/${weaponId}`,
+      `https://gi.yatta.moe/api/v2/en/weapon/${weaponId}`,
+    ];
+    for (const url of urls) {
+      try {
+        const payload = await fetchJson<YattaWeaponPayload>(url, 6000);
+        const d = payload?.data;
+        if (!d?.name) continue;
+
+        const affixes: WeaponDetailData['affixes'] = [];
+        for (const affixObj of Object.values(d.affix ?? {})) {
+          if (!affixObj) continue;
+          const upgradeDescriptions: Record<number, string> = {};
+          const rawUpgrades = affixObj.upgrade;
+          if (Array.isArray(rawUpgrades)) {
+            rawUpgrades.forEach((entry, idx) => {
+              const rawText = typeof entry === 'string' ? entry : entry?.description ?? entry?.desc;
+              const cleaned = cleanGenshinMarkup(rawText);
+              if (cleaned) upgradeDescriptions[idx + 1] = cleaned;
+            });
+          } else if (rawUpgrades && typeof rawUpgrades === 'object') {
+            const entries = Object.entries(rawUpgrades).sort(([a], [b]) => Number(a) - Number(b));
+            const hasZeroKey = entries.some(([k]) => Number(k) === 0);
+            for (const [k, entry] of entries) {
+              const numKey = Number(k);
+              const refRank = hasZeroKey ? numKey + 1 : numKey;
+              const rawText = typeof entry === 'string' ? entry : entry?.description ?? entry?.desc;
+              const cleaned = cleanGenshinMarkup(rawText);
+              if (cleaned && refRank >= 1 && refRank <= 5) {
+                upgradeDescriptions[refRank] = cleaned;
+              }
+            }
+          }
+          if (affixObj.name || Object.keys(upgradeDescriptions).length > 0) {
+            affixes.push({
+              name: cleanGenshinMarkup(affixObj.name) || 'Weapon Passive',
+              upgradeDescriptions,
+            });
+          }
+        }
+
+        const result: WeaponDetailData = {
+          id: weaponId,
+          name: cleanGenshinMarkup(d.name),
+          type: d.type ? cleanGenshinMarkup(d.type) : undefined,
+          description: cleanGenshinMarkup(d.description),
+          affixes,
+        };
+        weaponDetailCache.set(weaponId, result);
+        return result;
+      } catch {
+        // Try next endpoint
+      }
+    }
+    return null;
+  })().finally(() => {
+    weaponDetailInflight.delete(weaponId);
+  });
+
+  weaponDetailInflight.set(weaponId, promise);
+  return promise;
+}
+
 export async function hydrateMissingStoreData(
   baseStore: CachedGameStore | null,
   avatars: EnkaAvatarInfo[],
@@ -752,9 +865,9 @@ export async function hydrateMissingStoreData(
 
       const candidateYattaIds = isTraveler
         ? [
-            ...(elSlug ? [`${av.avatarId}-${elSlug}`] : []),
-            storeKey,
-          ]
+          ...(elSlug ? [`${av.avatarId}-${elSlug}`] : []),
+          storeKey,
+        ]
         : [String(av.avatarId)];
 
       const urls = candidateYattaIds.flatMap((yId) => [

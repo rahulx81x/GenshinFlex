@@ -222,6 +222,7 @@ export interface ParsedTalent {
 
 export interface ParsedSetBonus {
   name: string;
+  setId?: string;
   count: number;
   activePieces: 2 | 4;
 }

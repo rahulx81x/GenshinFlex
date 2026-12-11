@@ -4,10 +4,11 @@ import {
   CheckCircle2,
   Crown,
   Download,
-  Heart,
+  Handshake,
   LayoutGrid,
   Loader2,
   Move,
+  Puzzle,
   RotateCcw,
   Sparkles,
   Trash2,
@@ -235,11 +236,10 @@ export const BuildCard: React.FC<BuildCardProps> = ({
                 key={opt.prop}
                 type="button"
                 onClick={() => onToggleSubstatHighlight(opt.prop)}
-                className={`cursor-pointer rounded-lg border px-2.5 py-1 text-xs font-medium transition ${
-                  active
-                    ? 'border-amber-400/50 bg-amber-500/15 text-amber-200 light:border-amber-500/50 light:bg-amber-100 light:text-amber-800'
-                    : 'border-white/10 bg-white/[0.03] text-slate-400 hover:border-white/20 hover:text-slate-200 light:border-slate-200 light:bg-slate-50 light:text-slate-600 light:hover:border-slate-300 light:hover:text-slate-900'
-                }`}
+                className={`cursor-pointer rounded-lg border px-2.5 py-1 text-xs font-medium transition ${active
+                  ? 'border-amber-400/50 bg-amber-500/15 text-amber-200 light:border-amber-500/50 light:bg-amber-100 light:text-amber-800'
+                  : 'border-white/10 bg-white/[0.03] text-slate-400 hover:border-white/20 hover:text-slate-200 light:border-slate-200 light:bg-slate-50 light:text-slate-600 light:hover:border-slate-300 light:hover:text-slate-900'
+                  }`}
               >
                 {opt.short}
               </button>
@@ -273,11 +273,10 @@ export const BuildCard: React.FC<BuildCardProps> = ({
           <button
             type="button"
             onClick={() => setIsRepositioning((v) => !v)}
-            className={`inline-flex cursor-pointer items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${
-              isRepositioning
-                ? 'border-sky-400/50 bg-sky-500/20 text-sky-200 light:border-sky-500/50 light:bg-sky-50 light:text-sky-700'
-                : 'border-white/15 bg-white/5 text-slate-200 hover:bg-white/10 light:border-slate-300 light:bg-slate-50 light:text-slate-700 light:hover:bg-slate-100'
-            }`}
+            className={`inline-flex cursor-pointer items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${isRepositioning
+              ? 'border-sky-400/50 bg-sky-500/20 text-sky-200 light:border-sky-500/50 light:bg-sky-50 light:text-sky-700'
+              : 'border-white/15 bg-white/5 text-slate-200 hover:bg-white/10 light:border-slate-300 light:bg-slate-50 light:text-slate-700 light:hover:bg-slate-100'
+              }`}
           >
             <Move className="h-3.5 w-3.5" />
             {isRepositioning ? 'Done Adjusting Art' : 'Reposition Art'}
@@ -364,13 +363,11 @@ export const BuildCard: React.FC<BuildCardProps> = ({
             onPointerMove={isRepositioning ? handleArtPointerMove : undefined}
             onPointerUp={isRepositioning ? handleArtPointerEnd : undefined}
             onPointerCancel={isRepositioning ? handleArtPointerEnd : undefined}
-            className={`relative flex min-h-[430px] flex-col justify-between overflow-hidden rounded-2xl border bg-[#090d16] p-3.5 lg:col-span-4 light:bg-slate-100 ${
-              isRepositioning
-                ? `touch-none select-none border-sky-400/50 ring-2 ring-sky-400/30 ${
-                    isDraggingArt ? 'cursor-grabbing' : 'cursor-grab'
-                  }`
-                : 'border-white/10 light:border-slate-200'
-            }`}
+            className={`relative flex min-h-[430px] flex-col justify-between overflow-hidden rounded-2xl border bg-[#090d16] p-3.5 lg:col-span-4 light:bg-slate-100 ${isRepositioning
+              ? `touch-none select-none border-sky-400/50 ring-2 ring-sky-400/30 ${isDraggingArt ? 'cursor-grabbing' : 'cursor-grab'
+              }`
+              : 'border-white/10 light:border-slate-200'
+              }`}
             title={isRepositioning ? 'Drag to reposition character artwork' : undefined}
           >
             {/* Ambient Element Glow Behind Art */}
@@ -396,7 +393,7 @@ export const BuildCard: React.FC<BuildCardProps> = ({
 
             {/* Gradient Fades Behind Top Header & Bottom Talents */}
             <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-40 bg-gradient-to-b from-[#090d16]/90 via-[#090d16]/45 to-transparent light:from-white/95 light:via-white/60" />
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-44 bg-gradient-to-t from-[#090d16]/95 via-[#090d16]/65 to-transparent light:from-white/95 light:via-white/75" />
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-52 bg-gradient-to-t from-[#090d16]/95 via-[#090d16]/70 to-transparent light:from-white/95 light:via-white/80" />
             <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-2/3 bg-gradient-to-r from-[#090d16]/35 via-transparent to-transparent light:from-white/40" />
 
             {/* Top Meta */}
@@ -426,8 +423,11 @@ export const BuildCard: React.FC<BuildCardProps> = ({
               </div>
 
               <div className="pointer-events-auto flex flex-col items-end gap-1.5">
-                <div className="flex items-center gap-1 rounded-lg border border-white/15 bg-[#090d16]/65 px-2.5 py-1 text-xs font-semibold text-rose-300 backdrop-blur-sm tabular-nums light:border-slate-300/80 light:bg-white/85 light:text-rose-600">
-                  <Heart className="h-3.5 w-3.5 fill-rose-400/70 text-rose-400 light:fill-rose-500 light:text-rose-500" />
+                <div
+                  title={`Friendship Level ${build.friendship}`}
+                  className="flex items-center gap-1.5 rounded-lg border border-white/15 bg-[#090d16]/65 px-2.5 py-1 text-xs font-semibold text-amber-200 backdrop-blur-sm tabular-nums light:border-slate-300/80 light:bg-white/85 light:text-amber-700"
+                >
+                  <Handshake className="h-3.5 w-3.5 text-amber-300 light:text-amber-600" />
                   {build.friendship}
                 </div>
                 {!isRepositioning && (
@@ -542,129 +542,87 @@ export const BuildCard: React.FC<BuildCardProps> = ({
               </div>
             )}
 
-            {/* Talent Levels */}
-            <div className="pointer-events-none relative z-20 space-y-2">
-              <div className="flex items-center justify-between text-[11px] font-semibold tracking-wider text-slate-300 uppercase drop-shadow light:text-slate-600 light:drop-shadow-none">
-                <span>Combat Talents</span>
-                <span className="font-mono text-slate-400 light:text-slate-500">
-                  {hideUid ? nickname ?? 'Traveler' : `${nickname ? `${nickname} · ` : ''}${uid}`}
-                </span>
+            {/* Bottom Overlay: Artifact Values (CV/RV) & Active Set Bonuses */}
+            <div className="pointer-events-auto relative z-20 space-y-2.5">
+              {/* CV & RV Hero Badges */}
+              <div className="grid grid-cols-2 gap-2.5">
+                <div className={`rounded-2xl border p-3 backdrop-blur-2xl ${cvTier.badgeClass}`}>
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] font-semibold tracking-wider uppercase opacity-85">
+                      Artifact CV
+                    </span>
+                    <span className="rounded bg-black/25 px-1.5 py-0.5 text-[10px] font-bold uppercase light:bg-white/70">
+                      {cvTier.label}
+                    </span>
+                  </div>
+                  <div className="mt-0.5 font-mono text-2xl font-extrabold tabular-nums">
+                    {build.totalCritValue.toFixed(1)}
+                  </div>
+                </div>
+
+                <div className="rounded-2xl border border-emerald-400/30 bg-emerald-500/15 p-3 text-emerald-200 backdrop-blur-2xl light:border-emerald-500/35 light:bg-emerald-50/80 light:text-emerald-800">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] font-semibold tracking-wider uppercase opacity-85">
+                      Selected RV
+                    </span>
+                    <Sparkles className="h-3.5 w-3.5 text-emerald-300 light:text-emerald-600" />
+                  </div>
+                  <div className="mt-0.5 font-mono text-2xl font-extrabold tabular-nums">
+                    {totalRv}%
+                  </div>
+                </div>
               </div>
-              <div className="pointer-events-auto grid grid-cols-3 gap-2">
-                {build.talents.map((talent, idx) => {
-                  const labels = ['Normal', 'Skill', 'Burst'];
-                  const detailTalent = charDetails?.talents[idx];
-                  const shortName = cleanTalentShortName(
-                    detailTalent?.name ?? talent.name,
-                    labels[idx] ?? `T${idx + 1}`
-                  );
-                  const fullTitle = detailTalent?.name ?? talent.name ?? labels[idx] ?? 'Talent';
-                  return (
-                    <button
-                      key={talent.id}
-                      type="button"
-                      onPointerDown={(e) => e.stopPropagation()}
-                      onClick={() =>
-                        setInspectedTarget({ kind: 'talent', slotIndex: idx, talent })
-                      }
-                      title={`${fullTitle} — Click for details`}
-                      className="flex cursor-pointer items-center gap-2 rounded-xl border border-white/15 bg-[#090d16]/75 px-2.5 py-2 text-left backdrop-blur-2xl transition hover:border-sky-400/50 hover:bg-[#090d16]/90 light:border-slate-200/90 light:bg-white/80 light:shadow-xs light:hover:border-sky-400 light:hover:bg-white"
-                    >
-                      <div className="relative h-8 w-8 shrink-0 rounded-full border border-white/15 bg-slate-900 p-1 light:border-slate-300 light:bg-slate-800">
-                        <EnkaImage
-                          icon={talent.icon || detailTalent?.icon || ''}
-                          alt={fullTitle}
-                          className="h-full w-full rounded-full object-contain"
-                          fallbackText={shortName.slice(0, 1)}
-                          fallbackClassName="rounded-full bg-transparent text-[10px] font-bold text-slate-200"
-                        />
-                        {talent.isCrowned && (
-                          <Crown className="absolute -top-1.5 -right-1.5 h-3.5 w-3.5 fill-amber-400 text-amber-300 drop-shadow" />
-                        )}
-                      </div>
-                      <div className="min-w-0">
-                        <div className="truncate text-[10px] font-medium text-slate-300 light:text-slate-600">
-                          {shortName}
-                        </div>
-                        <div className="flex items-baseline gap-1 font-mono text-sm font-bold text-white tabular-nums light:text-slate-900">
-                          <span className={talent.extraLevel > 0 ? 'text-sky-300 light:text-sky-700' : ''}>
-                            {talent.totalLevel}
-                          </span>
-                          {talent.extraLevel > 0 && (
-                            <span className="text-[10px] font-semibold text-sky-400 light:text-sky-600">
-                              (+{talent.extraLevel})
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                    </button>
-                  );
-                })}
+
+              {/* Active Artifact Set Bonuses */}
+              <div className="rounded-2xl border border-white/15 bg-[#090d16]/75 p-3 backdrop-blur-2xl light:border-slate-200/90 light:bg-white/85">
+                <h3 className="mb-1.5 text-[11px] font-semibold tracking-wider text-slate-400 uppercase light:text-slate-500">
+                  Active Set Bonuses
+                </h3>
+                {build.setBonuses.length === 0 ? (
+                  <p className="text-xs text-slate-500">No active 2pc or 4pc set bonus</p>
+                ) : (
+                  <div className="space-y-1.5">
+                    {build.setBonuses.map((bonus) => (
+                      <button
+                        key={bonus.name}
+                        type="button"
+                        onPointerDown={(e) => e.stopPropagation()}
+                        onClick={() => setInspectedTarget({ kind: 'setBonus', setBonus: bonus })}
+                        title={`${bonus.name} (${bonus.activePieces}pc) — Click for set bonus details`}
+                        className="flex w-full cursor-pointer items-center justify-between rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1.5 text-left text-xs font-semibold text-emerald-300 transition hover:border-emerald-400/60 hover:bg-emerald-500/15 light:border-emerald-300 light:bg-emerald-50 light:text-emerald-800 light:hover:border-emerald-400 light:hover:bg-emerald-100/80"
+                      >
+                        <span className="flex items-center gap-2 truncate">
+                          <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-400 light:text-emerald-600" />
+                          <span className="truncate">{bonus.name}</span>
+                        </span>
+                        <span className="ml-2 shrink-0 rounded bg-emerald-500/20 px-1.5 py-0.5 font-mono text-[11px] text-emerald-200 light:bg-emerald-100 light:text-emerald-700">
+                          {bonus.activePieces}pc
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
           </div>
 
-          {/* MIDDLE COLUMN: CV/RV Score, Final Attributes, Weapon & Set Bonuses */}
+          {/* MIDDLE COLUMN: Equipped Weapon, Final Attributes & Talent Levels */}
           <div className="flex flex-col justify-between gap-3 lg:col-span-4">
-            {/* CV & RV Hero Badges */}
-            <div className="grid grid-cols-2 gap-2.5">
-              <div className={`rounded-2xl border p-3 backdrop-blur-2xl ${cvTier.badgeClass}`}>
-                <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-semibold tracking-wider uppercase opacity-85">
-                    Artifact CV
-                  </span>
-                  <span className="rounded bg-black/25 px-1.5 py-0.5 text-[10px] font-bold uppercase light:bg-white/70">
-                    {cvTier.label}
-                  </span>
-                </div>
-                <div className="mt-0.5 font-mono text-2xl font-extrabold tabular-nums">
-                  {build.totalCritValue.toFixed(1)}
-                </div>
-              </div>
-
-              <div className="rounded-2xl border border-emerald-400/30 bg-emerald-500/15 p-3 text-emerald-200 backdrop-blur-2xl light:border-emerald-500/35 light:bg-emerald-50/80 light:text-emerald-800">
-                <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-semibold tracking-wider uppercase opacity-85">
-                    Selected RV
-                  </span>
-                  <Sparkles className="h-3.5 w-3.5 text-emerald-300 light:text-emerald-600" />
-                </div>
-                <div className="mt-0.5 font-mono text-2xl font-extrabold tabular-nums">
-                  {totalRv}%
-                </div>
-              </div>
-            </div>
-
-            {/* Combat Stats Table */}
-            <div className="rounded-2xl border border-white/10 bg-[#0f1524]/70 p-3.5 backdrop-blur-2xl light:border-slate-200/90 light:bg-white/75">
-              <h3 className="mb-1.5 text-xs font-semibold tracking-wider text-slate-400 uppercase light:text-slate-500">
-                Final Attributes
-              </h3>
-              <div className="divide-y divide-white/[0.06] text-sm light:divide-slate-200/80">
-                <StatRow label="Max HP" value={Math.round(build.stats.maxHp).toLocaleString('en-US')} />
-                <StatRow label="ATK" value={Math.round(build.stats.atk).toLocaleString('en-US')} />
-                <StatRow label="DEF" value={Math.round(build.stats.def).toLocaleString('en-US')} />
-                <StatRow label="Elemental Mastery" value={Math.round(build.stats.em).toLocaleString('en-US')} />
-                <StatRow label="CRIT Rate" value={`${build.stats.critRate.toFixed(1)}%`} accent="text-sky-300 light:text-sky-700" />
-                <StatRow label="CRIT DMG" value={`${build.stats.critDmg.toFixed(1)}%`} accent="text-sky-300 light:text-sky-700" />
-                <StatRow label="Energy Recharge" value={`${build.stats.er.toFixed(1)}%`} />
-                <StatRow
-                  label={build.stats.dmgBonusLabel}
-                  value={`${build.stats.dmgBonusValue.toFixed(1)}%`}
-                  accent={elStyle.text}
-                />
-                {build.stats.healingBonus > 0.1 && (
-                  <StatRow
-                    label="Healing Bonus"
-                    value={`${build.stats.healingBonus.toFixed(1)}%`}
-                  />
-                )}
-              </div>
-            </div>
-
             {/* Equipped Weapon Card */}
             {build.weapon && (
-              <div className="rounded-2xl border border-white/10 bg-[#0f1524]/70 p-3.5 backdrop-blur-2xl light:border-slate-200/90 light:bg-white/75">
+              <div
+                role="button"
+                tabIndex={0}
+                onClick={() => setInspectedTarget({ kind: 'weapon', weapon: build.weapon! })}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    setInspectedTarget({ kind: 'weapon', weapon: build.weapon! });
+                  }
+                }}
+                title={`${build.weapon.name} — Click for passive & weapon details`}
+                className="cursor-pointer rounded-2xl border border-white/10 bg-[#0f1524]/70 p-3.5 backdrop-blur-2xl transition hover:border-amber-400/50 light:border-slate-200/90 light:bg-white/75 light:hover:border-amber-400"
+              >
                 <div className="flex items-center gap-3">
                   <div className="relative h-14 w-14 shrink-0 rounded-xl border border-amber-400/30 bg-gradient-to-br from-amber-500/15 to-slate-900 p-1.5 light:border-amber-400/50 light:from-amber-100 light:to-slate-200">
                     <EnkaImage
@@ -698,31 +656,105 @@ export const BuildCard: React.FC<BuildCardProps> = ({
               </div>
             )}
 
-            {/* Active Artifact Set Bonuses */}
+            {/* Combat Stats Table */}
             <div className="rounded-2xl border border-white/10 bg-[#0f1524]/70 p-3.5 backdrop-blur-2xl light:border-slate-200/90 light:bg-white/75">
               <h3 className="mb-1.5 text-xs font-semibold tracking-wider text-slate-400 uppercase light:text-slate-500">
-                Active Set Bonuses
+                Final Attributes
               </h3>
-              {build.setBonuses.length === 0 ? (
-                <p className="text-xs text-slate-500">No active 2pc or 4pc set bonus</p>
-              ) : (
-                <div className="space-y-1.5">
-                  {build.setBonuses.map((bonus) => (
-                    <div
-                      key={bonus.name}
-                      className="flex items-center justify-between rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-xs font-semibold text-emerald-300 light:border-emerald-300 light:bg-emerald-50 light:text-emerald-800"
+              <div className="divide-y divide-white/[0.06] text-sm light:divide-slate-200/80">
+                <StatRow label="Max HP" value={Math.round(build.stats.maxHp).toLocaleString('en-US')} />
+                <StatRow label="ATK" value={Math.round(build.stats.atk).toLocaleString('en-US')} />
+                <StatRow label="DEF" value={Math.round(build.stats.def).toLocaleString('en-US')} />
+                <StatRow label="Elemental Mastery" value={Math.round(build.stats.em).toLocaleString('en-US')} />
+                <StatRow label="CRIT Rate" value={`${build.stats.critRate.toFixed(1)}%`} accent="text-sky-300 light:text-sky-700" />
+                <StatRow label="CRIT DMG" value={`${build.stats.critDmg.toFixed(1)}%`} accent="text-sky-300 light:text-sky-700" />
+                <StatRow label="Energy Recharge" value={`${build.stats.er.toFixed(1)}%`} />
+                <StatRow
+                  label={build.stats.dmgBonusLabel}
+                  value={`${build.stats.dmgBonusValue.toFixed(1)}%`}
+                  accent={build.stats.dmgBonusValue > 0.05 ? elStyle.text : undefined}
+                />
+                {build.stats.healingBonus > 0.1 && (
+                  <StatRow
+                    label="Healing Bonus"
+                    value={`${build.stats.healingBonus.toFixed(1)}%`}
+                  />
+                )}
+              </div>
+            </div>
+
+            {/* Combat Talents */}
+            <div className="rounded-2xl border border-white/10 bg-[#0f1524]/70 p-3.5 backdrop-blur-2xl light:border-slate-200/90 light:bg-white/75">
+              <div className="mb-2 flex items-center justify-between text-xs font-semibold tracking-wider text-slate-400 uppercase light:text-slate-500">
+                <span>Combat Talents</span>
+                <span className="font-mono text-[11px] text-slate-400 light:text-slate-500">
+                  {hideUid ? nickname ?? 'Traveler' : `${nickname ? `${nickname} · ` : ''}${uid}`}
+                </span>
+              </div>
+              <div className="grid grid-cols-1 gap-1.5">
+                {build.talents.map((talent, idx) => {
+                  const labels = ['Normal', 'Skill', 'Burst'];
+                  const genericLabel = labels[idx] ?? `T${idx + 1}`;
+                  const detailTalent = charDetails?.talents[idx];
+                  const shortName = cleanTalentShortName(
+                    detailTalent?.name ?? talent.name,
+                    genericLabel
+                  );
+                  const fullTitle = detailTalent?.name ?? talent.name ?? genericLabel;
+                  return (
+                    <button
+                      key={talent.id}
+                      type="button"
+                      onClick={() =>
+                        setInspectedTarget({ kind: 'talent', slotIndex: idx, talent })
+                      }
+                      title={`${fullTitle} — Click for details`}
+                      className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-white/10 bg-[#090d16]/65 px-2.5 py-1.5 text-left transition hover:border-sky-400/50 hover:bg-[#090d16]/90 light:border-slate-200 light:bg-white light:hover:border-sky-400"
                     >
-                      <span className="flex items-center gap-2 truncate">
-                        <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-400 light:text-emerald-600" />
-                        <span className="truncate">{bonus.name}</span>
-                      </span>
-                      <span className="ml-2 shrink-0 rounded bg-emerald-500/20 px-1.5 py-0.5 font-mono text-[11px] text-emerald-200 light:bg-emerald-100 light:text-emerald-700">
-                        {bonus.activePieces}pc
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              )}
+                      <div
+                        className={`relative h-8 w-8 shrink-0 rounded-full border p-1 ${talent.isCrowned
+                          ? 'border-amber-400/75 bg-gradient-to-br from-amber-500/30 via-yellow-500/15 to-slate-900 shadow-[0_0_14px_rgba(251,191,36,0.5)] ring-1 ring-amber-300/40 light:border-amber-500 light:from-amber-400/35 light:via-amber-500/20 light:to-slate-900 light:shadow-[0_0_12px_rgba(245,158,11,0.45)]'
+                          : 'border-white/15 bg-slate-900 light:border-slate-300 light:bg-slate-800'
+                          }`}
+                      >
+                        <EnkaImage
+                          icon={talent.icon || detailTalent?.icon || ''}
+                          alt={fullTitle}
+                          className="h-full w-full rounded-full object-contain"
+                          fallbackText={shortName.slice(0, 1)}
+                          fallbackClassName="rounded-full bg-transparent text-[10px] font-bold text-slate-200"
+                        />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="truncate text-xs font-semibold leading-tight text-white light:text-slate-900">
+                          {shortName}
+                        </div>
+                        <div className="mt-0.5 truncate text-[10px] font-medium leading-tight text-slate-400 light:text-slate-500">
+                          {genericLabel}
+                        </div>
+                      </div>
+                      <div className="flex shrink-0 items-center gap-1.5">
+                        {talent.isCrowned && (
+                          <Crown
+                            className="h-4 w-4 shrink-0 fill-amber-400 text-amber-300 drop-shadow light:fill-amber-500 light:text-amber-600"
+                            aria-label="Crowned talent"
+                          />
+                        )}
+                        <div
+                          className={`rounded-lg border px-2 py-0.5 font-mono text-xs font-extrabold tabular-nums ${talent.extraLevel > 0
+                            ? 'border-sky-400/65 bg-sky-500/15 text-sky-200 shadow-[0_0_12px_rgba(56,189,248,0.45)] ring-1 ring-sky-400/40 light:border-sky-500 light:bg-sky-50 light:text-sky-700 light:shadow-[0_0_10px_rgba(14,165,233,0.3)] light:ring-sky-400/35'
+                            : talent.isCrowned
+                              ? 'border-amber-400/35 bg-amber-500/15 text-amber-200 light:border-amber-300 light:bg-amber-50 light:text-amber-800'
+                              : 'border-white/10 bg-white/[0.04] text-white light:border-slate-200 light:bg-slate-100 light:text-slate-900'
+                            }`}
+                        >
+                          Lvl. {talent.totalLevel}
+                        </div>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           </div>
 
@@ -748,11 +780,10 @@ export const BuildCard: React.FC<BuildCardProps> = ({
                       }
                     }}
                     title={`${art.name} · ${art.setName} — Click for roll & set details`}
-                    className={`cursor-pointer rounded-xl border px-3 py-2 backdrop-blur-2xl transition ${
-                      art.isOffPiece
-                        ? 'border-amber-400/35 bg-[#0f1524]/75 ring-1 ring-amber-400/15 hover:border-amber-400/60 light:border-amber-400/75 light:bg-amber-50/45 light:ring-amber-300/40'
-                        : 'border-white/10 bg-[#0f1524]/70 hover:border-sky-400/40 light:border-slate-200/90 light:bg-white/75 light:hover:border-sky-400'
-                    }`}
+                    className={`cursor-pointer rounded-xl border px-3 py-2 backdrop-blur-2xl transition ${art.isOffPiece
+                      ? 'border-amber-400/35 bg-[#0f1524]/75 ring-1 ring-amber-400/15 hover:border-amber-400/60 light:border-amber-400/75 light:bg-amber-50/45 light:ring-amber-300/40'
+                      : 'border-white/10 bg-[#0f1524]/70 hover:border-sky-400/40 light:border-slate-200/90 light:bg-white/75 light:hover:border-sky-400'
+                      }`}
                   >
                     <div className="flex items-center gap-2.5">
                       {/* Artifact Icon & Main Stat */}
@@ -768,16 +799,11 @@ export const BuildCard: React.FC<BuildCardProps> = ({
                       </div>
 
                       <div className="min-w-0 flex-1">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="truncate text-[11px] font-medium text-slate-400 light:text-slate-500" title={art.slotLabel}>
-                            {art.name} · {art.setName}
+                        <div className="flex items-center justify-between">
+                          <span className="mr-3 truncate text-[11px] font-semibold leading-tight text-slate-200 light:text-slate-800" title={art.slotLabel}>
+                            {art.name}
                           </span>
                           <div className="flex shrink-0 items-center gap-1">
-                            {art.isOffPiece && (
-                              <span className="rounded-md border border-amber-400/40 bg-amber-500/15 px-1.5 py-0 text-[9px] font-bold tracking-wide text-amber-300 uppercase light:border-amber-400 light:bg-amber-100 light:text-amber-800">
-                                Off-Piece
-                              </span>
-                            )}
                             <span
                               className={`rounded-md border px-1.5 py-0 font-mono text-[10px] font-bold tabular-nums ${getPieceCvBadgeClass(art.critValue)}`}
                             >
@@ -789,7 +815,21 @@ export const BuildCard: React.FC<BuildCardProps> = ({
                           </div>
                         </div>
 
-                        <div className="mt-0.5 flex items-baseline justify-between">
+                        <div className="mt-0.5 flex items-center gap-1.5 min-w-0">
+                          <span className="truncate text-[10px] font-medium leading-tight text-slate-400 light:text-slate-500">
+                            {art.setName}
+                          </span>
+                          {art.isOffPiece && (
+                            <span
+                              title="Off-Piece (4pc + 1)"
+                              className="inline-flex shrink-0 items-center text-amber-300/90 light:text-amber-600"
+                            >
+                              <Puzzle className="h-3 w-3" />
+                            </span>
+                          )}
+                        </div>
+
+                        <div className="mt-1 flex items-baseline justify-between">
                           <span className="truncate text-xs font-semibold text-slate-200 light:text-slate-700">
                             {art.mainLabel}
                           </span>
@@ -800,8 +840,8 @@ export const BuildCard: React.FC<BuildCardProps> = ({
                       </div>
                     </div>
 
-                    {/* Compact Substats (Stats Only) */}
-                    <div className="mt-1.5 grid grid-cols-2 gap-x-2 gap-y-1 border-t border-white/[0.06] pt-1.5 light:border-slate-200/80">
+                    {/* Single-Line 4-Substat Row */}
+                    <div className="mt-1.5 grid grid-cols-2 gap-1 border-t border-white/[0.06] pt-1.5 sm:grid-cols-4 light:border-slate-200/80">
                       {art.substats.map((sub) => {
                         const isHighlighted = highlightedSet.has(sub.prop);
                         return (
@@ -817,29 +857,28 @@ export const BuildCard: React.FC<BuildCardProps> = ({
                                 ? `Rolls: ${sub.rolls.map((r) => `${r.percent}%`).join(' + ')} (Click to toggle RV highlight)`
                                 : 'Click to toggle RV highlight'
                             }
-                            className={`flex cursor-pointer items-center justify-between gap-1 rounded-md px-2 py-0.5 text-left text-[11px] transition ${
-                              isHighlighted
-                                ? 'bg-amber-500/[0.09] ring-1 ring-amber-400/30 light:bg-amber-50 light:ring-amber-400/60'
-                                : 'bg-white/[0.02] hover:bg-white/[0.05] light:bg-white light:ring-1 light:ring-slate-200/80 light:hover:bg-slate-100'
-                            }`}
+                            className={`flex cursor-pointer items-center justify-between gap-0.5 rounded-md px-1.5 py-0.5 text-left text-[10px] transition ${isHighlighted
+                              ? 'bg-amber-500/[0.09] ring-1 ring-amber-400/30 light:bg-amber-50 light:ring-amber-400/60'
+                              : 'bg-white/[0.02] hover:bg-white/[0.05] light:bg-white light:ring-1 light:ring-slate-200/80 light:hover:bg-slate-100'
+                              }`}
                           >
                             <span
-                              className={`truncate font-medium ${
-                                isHighlighted ? 'text-amber-200 light:text-amber-800' : 'text-slate-400 light:text-slate-500'
-                              }`}
+                              className={`min-w-[26px] shrink-0 truncate font-medium ${isHighlighted ? 'text-amber-200 light:text-amber-800' : 'text-slate-300 light:text-slate-600'
+                                }`}
                             >
                               {sub.shortLabel}
                             </span>
-                            <span className="flex shrink-0 items-center gap-1 font-mono tabular-nums">
-                              {sub.rollCount > 1 && (
-                                <span className="text-[9px] font-medium text-slate-500 light:text-slate-400">
+                            <span className="flex min-w-0 flex-1 items-center justify-end gap-0.5 font-mono tabular-nums">
+                              {sub.rollCount > 1 ? (
+                                <span className="w-[18px] shrink-0 rounded border border-white/15 bg-white/[0.06] py-0 text-center text-[8px] font-semibold text-slate-300 light:border-slate-300 light:bg-slate-200/75 light:text-slate-600">
                                   &times;{sub.rollCount}
                                 </span>
+                              ) : (
+                                <span className="w-[18px] shrink-0" aria-hidden="true" />
                               )}
                               <span
-                                className={`font-semibold ${
-                                  isHighlighted ? 'text-white light:text-slate-900' : 'text-slate-300 light:text-slate-700'
-                                }`}
+                                className={`shrink-0 text-right font-semibold ${isHighlighted ? 'text-white light:text-slate-900' : 'text-slate-300 light:text-slate-700'
+                                  }`}
                               >
                                 +{sub.formattedValue}
                               </span>
