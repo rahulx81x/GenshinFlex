@@ -190,6 +190,7 @@ export interface ParsedArtifact {
   mainValue: number;
   formattedMainValue: string;
   critValue: number;
+  setId?: string;
   isOffPiece?: boolean;
   substats: ParsedSubstat[];
 }
@@ -212,6 +213,7 @@ export interface ParsedWeapon {
 export interface ParsedTalent {
   id: number;
   icon: string;
+  name?: string;
   baseLevel: number;
   extraLevel: number;
   totalLevel: number;
@@ -233,6 +235,7 @@ export interface SplashPosition {
 export interface ParsedConstellation {
   level: number;
   icon: string;
+  name?: string;
   unlocked: boolean;
 }
 

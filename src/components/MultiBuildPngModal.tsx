@@ -21,6 +21,7 @@ import type {
   SplashPosition,
 } from '../types/enka';
 import { deriveAvatarFallbackIcon, ELEMENT_STYLES } from '../utils/enkaParser';
+import { prefetchCharacterDetailsList } from '../services/enkaApi';
 import {
   exportElementToLandscapePng,
   getLandscapeCanvasSize,
@@ -66,6 +67,7 @@ export const MultiBuildPngModal: React.FC<MultiBuildPngModalProps> = ({
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
   const [showPlayerInfo, setShowPlayerInfo] = useState(true);
   const [pngTheme, setPngTheme] = useState<AppTheme>(theme);
+  const [detailsReadyTick, setDetailsReadyTick] = useState(0);
   const [exporting, setExporting] = useState(false);
   const [exportError, setExportError] = useState<string | null>(null);
 
@@ -101,6 +103,18 @@ export const MultiBuildPngModal: React.FC<MultiBuildPngModalProps> = ({
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [isOpen, exporting, onClose]);
+
+  // Prefetch character talent names for PNG Studio preview whenever modal opens
+  useEffect(() => {
+    if (!isOpen || allBuilds.length === 0) return;
+    let cancelled = false;
+    prefetchCharacterDetailsList(allBuilds).then(() => {
+      if (!cancelled) setDetailsReadyTick((v) => v + 1);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen, allBuilds]);
 
   // Track preview container width for exact 16:9 CSS scaling
   useEffect(() => {
@@ -146,6 +160,7 @@ export const MultiBuildPngModal: React.FC<MultiBuildPngModalProps> = ({
     const runExport = async () => {
       try {
         if (!exportRef.current || selectedEntries.length === 0) return;
+        await prefetchCharacterDetailsList(selectedEntries.map((e) => e.build));
         const names = selectedEntries
           .map((e) => e.build.name.replace(/[^a-zA-Z0-9_-]+/g, '_'))
           .join('_');
@@ -522,6 +537,7 @@ export const MultiBuildPngModal: React.FC<MultiBuildPngModalProps> = ({
                   }}
                 >
                   <LandscapePngSheet
+                    key={`${selectedEntries.map((e) => e.build.avatarId).join('-')}-${detailsReadyTick}`}
                     entries={selectedEntries}
                     uid={uid}
                     playerInfo={playerInfo}

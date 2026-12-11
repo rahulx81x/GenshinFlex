@@ -3,6 +3,7 @@ import type {
   EnkaAvatarInfo,
   EnkaElementKey,
   EnkaResponse,
+  GenshinElement,
   StoreCharacter,
 } from '../types/enka';
 import {
@@ -259,6 +260,26 @@ interface YattaCostumeEntry {
   sideIconName?: string;
 }
 
+interface YattaTalentEntry {
+  type?: number;
+  name?: string;
+  description?: string;
+  icon?: string;
+  promote?: Record<
+    string,
+    {
+      description?: string[];
+      params?: number[];
+    }
+  >;
+}
+
+interface YattaConstellationEntry {
+  name?: string;
+  description?: string;
+  icon?: string;
+}
+
 interface YattaAvatarPayload {
   response?: number;
   data?: {
@@ -267,19 +288,8 @@ interface YattaAvatarPayload {
     name?: string;
     element?: EnkaElementKey;
     icon?: string;
-    talent?: Record<
-      string,
-      {
-        type?: number;
-        icon?: string;
-      }
-    >;
-    constellation?: Record<
-      string,
-      {
-        icon?: string;
-      }
-    >;
+    talent?: Record<string, YattaTalentEntry>;
+    constellation?: Record<string, YattaConstellationEntry>;
     other?: {
       costume?: YattaCostumeEntry[] | Record<string, YattaCostumeEntry>;
     };
@@ -291,8 +301,92 @@ interface YattaReliquaryPayload {
   data?: {
     id?: number;
     name?: string;
-    suit?: Record<string, { name?: string }>;
+    affixList?: Record<string, string>;
+    suit?: Record<string, { name?: string; description?: string; icon?: string }>;
   };
+}
+
+export interface CharacterTalentDetail {
+  slotIndex: number;
+  slotLabel: 'Normal Attack' | 'Elemental Skill' | 'Elemental Burst';
+  name: string;
+  description: string;
+  icon: string;
+  promoteByLevel: Record<number, { description: string[]; params: number[] }>;
+}
+
+export interface CharacterConstellationDetail {
+  level: number;
+  name: string;
+  description: string;
+  icon: string;
+}
+
+export interface CharacterDetailData {
+  talents: CharacterTalentDetail[];
+  constellations: CharacterConstellationDetail[];
+}
+
+export interface ReliquaryDetailData {
+  id: string;
+  name: string;
+  setEffects: Array<{ pieces: 2 | 4; text: string }>;
+  suit: Record<string, { name: string; description: string; icon?: string }>;
+}
+
+export function cleanGenshinMarkup(raw?: string): string {
+  if (!raw) return '';
+  return raw
+    .replace(/\{LAYOUT_MOBILE#[^}]*\}\{LAYOUT_PC#([^}]*)\}\{LAYOUT_PS#[^}]*\}/g, '$1')
+    .replace(/\{LAYOUT_[A-Z]+#([^}]*)\}/g, '$1')
+    .replace(/<color=[^>]+>/gi, '')
+    .replace(/<\/color>/gi, '')
+    .replace(/<\/?i>/gi, '')
+    .replace(/\\n/g, '\n')
+    .trim();
+}
+
+function formatSingleParam(val: number, fmt: string): string {
+  if (!Number.isFinite(val)) return '—';
+  switch (fmt.toUpperCase()) {
+    case 'P':
+      return `${Math.round(val * 100)}%`;
+    case 'F1P':
+      return `${(val * 100).toFixed(1)}%`;
+    case 'F2P':
+      return `${(val * 100).toFixed(2)}%`;
+    case 'I':
+      return String(Math.round(val));
+    case 'F1':
+      return val.toFixed(1);
+    case 'F2':
+      return val.toFixed(2);
+    default:
+      return Number.isInteger(val) ? String(val) : val.toFixed(1);
+  }
+}
+
+export function formatTalentParamLines(
+  descLines: string[],
+  params: number[]
+): Array<{ label: string; value: string }> {
+  const rows: Array<{ label: string; value: string }> = [];
+  for (const line of descLines) {
+    if (!line || !line.includes('|')) continue;
+    const [rawLabel, rawVal] = line.split('|');
+    const label = cleanGenshinMarkup(rawLabel);
+    if (!label) continue;
+    const formattedVal = cleanGenshinMarkup(
+      rawVal.replace(/\{param(\d+):([^}]+)\}/gi, (_, idxStr: string, fmt: string) => {
+        const idx = Number(idxStr) - 1;
+        return formatSingleParam(params[idx] ?? 0, fmt);
+      })
+    );
+    if (formattedVal) {
+      rows.push({ label, value: formattedVal });
+    }
+  }
+  return rows;
 }
 
 interface YattaWeaponPayload {
@@ -434,6 +528,181 @@ export function findMissingStoreKeys(
     missingRelicSetIds: Array.from(missingRelicSetIds),
     missingWeapons: Array.from(missingWeaponMap.values()),
   };
+}
+
+const characterDetailCache = new Map<string, CharacterDetailData>();
+const characterDetailInflight = new Map<string, Promise<CharacterDetailData | null>>();
+const reliquaryDetailCache = new Map<string, ReliquaryDetailData>();
+const reliquaryDetailInflight = new Map<string, Promise<ReliquaryDetailData | null>>();
+
+function getDetailCacheKey(avatarId: number, element: GenshinElement): string {
+  if (isTravelerAvatar(avatarId) && element !== 'Unknown') {
+    return `${avatarId}-${element.toLowerCase()}`;
+  }
+  return String(avatarId);
+}
+
+export function getCachedCharacterDetails(
+  avatarId: number,
+  element: GenshinElement
+): CharacterDetailData | null {
+  return characterDetailCache.get(getDetailCacheKey(avatarId, element)) ?? null;
+}
+
+export async function fetchCharacterDetails(
+  avatarId: number,
+  element: GenshinElement
+): Promise<CharacterDetailData | null> {
+  const key = getDetailCacheKey(avatarId, element);
+  const cached = characterDetailCache.get(key);
+  if (cached) return cached;
+
+  const existing = characterDetailInflight.get(key);
+  if (existing) return existing;
+
+  const promise = (async (): Promise<CharacterDetailData | null> => {
+    const candidateIds = isTravelerAvatar(avatarId) && element !== 'Unknown'
+      ? [`${avatarId}-${element.toLowerCase()}`, String(avatarId)]
+      : [String(avatarId)];
+
+    const urls = candidateIds.flatMap((id) => [
+      `/api/yatta-avatar/${id}`,
+      `https://gi.yatta.moe/api/v2/en/avatar/${id}`,
+    ]);
+
+    const slotLabels: Array<'Normal Attack' | 'Elemental Skill' | 'Elemental Burst'> = [
+      'Normal Attack',
+      'Elemental Skill',
+      'Elemental Burst',
+    ];
+
+    for (const url of urls) {
+      try {
+        const payload = await fetchJson<YattaAvatarPayload>(url, 6000);
+        const d = payload?.data;
+        if (!d) continue;
+
+        const combatTalents = Object.entries(d.talent ?? {})
+          .sort(([a], [b]) => Number(a) - Number(b))
+          .map(([, t]) => t)
+          .filter((t) => t && (t.type === 0 || t.type === 1) && (t.name || t.icon))
+          .slice(0, 3);
+
+        const talents: CharacterTalentDetail[] = combatTalents.map((t, idx) => {
+          const promoteByLevel: Record<number, { description: string[]; params: number[] }> = {};
+          for (const [lvlKey, lvlObj] of Object.entries(t.promote ?? {})) {
+            const lvl = Number(lvlKey);
+            if (Number.isFinite(lvl) && lvlObj) {
+              promoteByLevel[lvl] = {
+                description: Array.isArray(lvlObj.description) ? lvlObj.description : [],
+                params: Array.isArray(lvlObj.params) ? lvlObj.params : [],
+              };
+            }
+          }
+          return {
+            slotIndex: idx,
+            slotLabel: slotLabels[idx] ?? 'Elemental Burst',
+            name: cleanGenshinMarkup(t.name) || slotLabels[idx] || `Talent ${idx + 1}`,
+            description: cleanGenshinMarkup(t.description),
+            icon: t.icon ? normalizeIconName(t.icon) : '',
+            promoteByLevel,
+          };
+        });
+
+        const constellations: CharacterConstellationDetail[] = Object.entries(d.constellation ?? {})
+          .sort(([a], [b]) => Number(a) - Number(b))
+          .slice(0, 6)
+          .map(([, entry], idx) => ({
+            level: idx + 1,
+            name: cleanGenshinMarkup(entry?.name) || `Constellation ${idx + 1}`,
+            description: cleanGenshinMarkup(entry?.description),
+            icon: entry?.icon ? normalizeIconName(entry.icon) : '',
+          }));
+
+        if (talents.length > 0 || constellations.length > 0) {
+          const result: CharacterDetailData = { talents, constellations };
+          characterDetailCache.set(key, result);
+          return result;
+        }
+      } catch {
+        // Try next endpoint
+      }
+    }
+    return null;
+  })().finally(() => {
+    characterDetailInflight.delete(key);
+  });
+
+  characterDetailInflight.set(key, promise);
+  return promise;
+}
+
+export async function fetchReliquaryDetails(setId: string): Promise<ReliquaryDetailData | null> {
+  if (!setId) return null;
+  const cached = reliquaryDetailCache.get(setId);
+  if (cached) return cached;
+
+  const existing = reliquaryDetailInflight.get(setId);
+  if (existing) return existing;
+
+  const promise = (async (): Promise<ReliquaryDetailData | null> => {
+    const urls = [
+      `/api/yatta-reliquary/${setId}`,
+      `https://gi.yatta.moe/api/v2/en/reliquary/${setId}`,
+    ];
+    for (const url of urls) {
+      try {
+        const payload = await fetchJson<YattaReliquaryPayload>(url, 6000);
+        const d = payload?.data;
+        if (!d?.name) continue;
+
+        const affixEntries = Object.entries(d.affixList ?? {})
+          .sort(([a], [b]) => Number(a) - Number(b))
+          .map(([, text]) => cleanGenshinMarkup(text))
+          .filter(Boolean);
+
+        const setEffects: Array<{ pieces: 2 | 4; text: string }> = [];
+        if (affixEntries[0]) setEffects.push({ pieces: 2, text: affixEntries[0] });
+        if (affixEntries[1]) setEffects.push({ pieces: 4, text: affixEntries[1] });
+
+        const suit: ReliquaryDetailData['suit'] = {};
+        for (const [slotKey, pieceObj] of Object.entries(d.suit ?? {})) {
+          if (pieceObj?.name) {
+            suit[slotKey] = {
+              name: cleanGenshinMarkup(pieceObj.name),
+              description: cleanGenshinMarkup(pieceObj.description),
+              icon: pieceObj.icon ? normalizeIconName(pieceObj.icon) : undefined,
+            };
+          }
+        }
+
+        const result: ReliquaryDetailData = {
+          id: setId,
+          name: cleanGenshinMarkup(d.name),
+          setEffects,
+          suit,
+        };
+        reliquaryDetailCache.set(setId, result);
+        return result;
+      } catch {
+        // Try next endpoint
+      }
+    }
+    return null;
+  })().finally(() => {
+    reliquaryDetailInflight.delete(setId);
+  });
+
+  reliquaryDetailInflight.set(setId, promise);
+  return promise;
+}
+
+export async function prefetchCharacterDetailsList(
+  builds: Array<{ avatarId: number; element: GenshinElement }>
+): Promise<void> {
+  await Promise.all(
+    builds.map((b) => fetchCharacterDetails(b.avatarId, b.element).catch(() => null))
+  );
 }
 
 export async function hydrateMissingStoreData(

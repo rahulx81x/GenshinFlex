@@ -17,6 +17,7 @@ import {
 import type { EnkaPlayerInfo, ParsedCharacterBuild, SplashPosition } from '../types/enka';
 import {
   ALL_SUBSTAT_HIGHLIGHT_OPTIONS,
+  cleanTalentShortName,
   computeArtifactRvPercent,
   computeBuildRvPercent,
   deriveAvatarFallbackIcon,
@@ -26,12 +27,18 @@ import {
   getTotalCvTier,
 } from '../utils/enkaParser';
 import {
+  type CharacterDetailData,
+  fetchCharacterDetails,
+  getCachedCharacterDetails,
+} from '../services/enkaApi';
+import {
   exportElementToLandscapePng,
   getLandscapeCanvasSize,
 } from '../utils/pngExport';
 import { type AppTheme, DEFAULT_SPLASH_POSITION } from '../utils/storage';
 import { EnkaImage } from './EnkaImage';
 import { ConstellationStrip } from './ConstellationStrip';
+import { DetailInspectorModal, type InspectedTarget } from './DetailInspectorModal';
 import { LandscapePngSheet } from './LandscapePngSheet';
 
 interface BuildCardProps {
@@ -88,6 +95,28 @@ export const BuildCard: React.FC<BuildCardProps> = ({
   const [exportError, setExportError] = useState<string | null>(null);
   const [isRepositioning, setIsRepositioning] = useState(false);
   const [isDraggingArt, setIsDraggingArt] = useState(false);
+  const [inspectedTarget, setInspectedTarget] = useState<InspectedTarget | null>(null);
+  const [charDetails, setCharDetails] = useState<CharacterDetailData | null>(() =>
+    getCachedCharacterDetails(build.avatarId, build.element)
+  );
+
+  // Lazily fetch real talent/constellation names & descriptions when viewing a character
+  useEffect(() => {
+    setInspectedTarget(null);
+    const cached = getCachedCharacterDetails(build.avatarId, build.element);
+    setCharDetails(cached);
+    if (cached) return;
+
+    let cancelled = false;
+    fetchCharacterDetails(build.avatarId, build.element).then((res) => {
+      if (!cancelled && res) {
+        setCharDetails(res);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [build.avatarId, build.element]);
 
   const highlightedSet = useMemo(() => new Set(highlightedProps), [highlightedProps]);
   const elStyle = ELEMENT_STYLES[build.element];
@@ -103,6 +132,9 @@ export const BuildCard: React.FC<BuildCardProps> = ({
     const runExport = async () => {
       try {
         if (!landscapeExportRef.current) return;
+        await fetchCharacterDetails(build.avatarId, build.element).then((res) => {
+          if (!cancelled && res) setCharDetails(res);
+        });
         const { width, height } = getLandscapeCanvasSize(1);
         const safeName = build.name.replace(/[^a-zA-Z0-9_-]+/g, '_');
         await exportElementToLandscapePng(landscapeExportRef.current, {
@@ -129,7 +161,7 @@ export const BuildCard: React.FC<BuildCardProps> = ({
     return () => {
       cancelled = true;
     };
-  }, [exporting, build.name, uid, theme, hideUid]);
+  }, [exporting, build.avatarId, build.element, build.name, uid, theme, hideUid]);
 
   const handleExportPng = () => {
     if (exporting) return;
@@ -411,9 +443,16 @@ export const BuildCard: React.FC<BuildCardProps> = ({
                   </button>
                 )}
                 {!isRepositioning && build.constellations && build.constellations.length > 0 && (
-                  <div onPointerDown={(e) => e.stopPropagation()} className="mt-1">
+                  <div
+                    onPointerDown={(e) => e.stopPropagation()}
+                    className="pointer-events-auto mt-1"
+                  >
                     <ConstellationStrip
                       constellations={build.constellations}
+                      names={charDetails?.constellations.map((c) => c.name)}
+                      onSelect={(c, idx) =>
+                        setInspectedTarget({ kind: 'constellation', idx, constellation: c })
+                      }
                       size="lg"
                     />
                   </div>
@@ -511,20 +550,32 @@ export const BuildCard: React.FC<BuildCardProps> = ({
                   {hideUid ? nickname ?? 'Traveler' : `${nickname ? `${nickname} · ` : ''}${uid}`}
                 </span>
               </div>
-              <div className="grid grid-cols-3 gap-2">
+              <div className="pointer-events-auto grid grid-cols-3 gap-2">
                 {build.talents.map((talent, idx) => {
                   const labels = ['Normal', 'Skill', 'Burst'];
+                  const detailTalent = charDetails?.talents[idx];
+                  const shortName = cleanTalentShortName(
+                    detailTalent?.name ?? talent.name,
+                    labels[idx] ?? `T${idx + 1}`
+                  );
+                  const fullTitle = detailTalent?.name ?? talent.name ?? labels[idx] ?? 'Talent';
                   return (
-                    <div
+                    <button
                       key={talent.id}
-                      className="flex items-center gap-2 rounded-xl border border-white/15 bg-[#090d16]/75 px-2.5 py-2 backdrop-blur-2xl light:border-slate-200/90 light:bg-white/80 light:shadow-xs"
+                      type="button"
+                      onPointerDown={(e) => e.stopPropagation()}
+                      onClick={() =>
+                        setInspectedTarget({ kind: 'talent', slotIndex: idx, talent })
+                      }
+                      title={`${fullTitle} — Click for details`}
+                      className="flex cursor-pointer items-center gap-2 rounded-xl border border-white/15 bg-[#090d16]/75 px-2.5 py-2 text-left backdrop-blur-2xl transition hover:border-sky-400/50 hover:bg-[#090d16]/90 light:border-slate-200/90 light:bg-white/80 light:shadow-xs light:hover:border-sky-400 light:hover:bg-white"
                     >
                       <div className="relative h-8 w-8 shrink-0 rounded-full border border-white/15 bg-slate-900 p-1 light:border-slate-300 light:bg-slate-800">
                         <EnkaImage
-                          icon={talent.icon}
-                          alt={labels[idx] ?? 'Talent'}
+                          icon={talent.icon || detailTalent?.icon || ''}
+                          alt={fullTitle}
                           className="h-full w-full rounded-full object-contain"
-                          fallbackText={labels[idx]?.slice(0, 1)}
+                          fallbackText={shortName.slice(0, 1)}
                           fallbackClassName="rounded-full bg-transparent text-[10px] font-bold text-slate-200"
                         />
                         {talent.isCrowned && (
@@ -532,8 +583,8 @@ export const BuildCard: React.FC<BuildCardProps> = ({
                         )}
                       </div>
                       <div className="min-w-0">
-                        <div className="text-[10px] text-slate-400 light:text-slate-500">
-                          {labels[idx] ?? `T${idx + 1}`}
+                        <div className="truncate text-[10px] font-medium text-slate-300 light:text-slate-600">
+                          {shortName}
                         </div>
                         <div className="flex items-baseline gap-1 font-mono text-sm font-bold text-white tabular-nums light:text-slate-900">
                           <span className={talent.extraLevel > 0 ? 'text-sky-300 light:text-sky-700' : ''}>
@@ -546,7 +597,7 @@ export const BuildCard: React.FC<BuildCardProps> = ({
                           )}
                         </div>
                       </div>
-                    </div>
+                    </button>
                   );
                 })}
               </div>
@@ -687,10 +738,20 @@ export const BuildCard: React.FC<BuildCardProps> = ({
                 return (
                   <div
                     key={`${art.slot}-${art.itemId}`}
-                    className={`rounded-xl border px-3 py-2 backdrop-blur-2xl transition ${
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => setInspectedTarget({ kind: 'artifact', artifact: art })}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        setInspectedTarget({ kind: 'artifact', artifact: art });
+                      }
+                    }}
+                    title={`${art.name} · ${art.setName} — Click for roll & set details`}
+                    className={`cursor-pointer rounded-xl border px-3 py-2 backdrop-blur-2xl transition ${
                       art.isOffPiece
-                        ? 'border-amber-400/35 bg-[#0f1524]/75 ring-1 ring-amber-400/15 hover:border-amber-400/55 light:border-amber-400/75 light:bg-amber-50/45 light:ring-amber-300/40'
-                        : 'border-white/10 bg-[#0f1524]/70 hover:border-white/20 light:border-slate-200/90 light:bg-white/75 light:hover:border-slate-300'
+                        ? 'border-amber-400/35 bg-[#0f1524]/75 ring-1 ring-amber-400/15 hover:border-amber-400/60 light:border-amber-400/75 light:bg-amber-50/45 light:ring-amber-300/40'
+                        : 'border-white/10 bg-[#0f1524]/70 hover:border-sky-400/40 light:border-slate-200/90 light:bg-white/75 light:hover:border-sky-400'
                     }`}
                   >
                     <div className="flex items-center gap-2.5">
@@ -747,7 +808,10 @@ export const BuildCard: React.FC<BuildCardProps> = ({
                           <button
                             key={sub.prop}
                             type="button"
-                            onClick={() => onToggleSubstatHighlight(sub.prop)}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onToggleSubstatHighlight(sub.prop);
+                            }}
                             title={
                               sub.rolls.length > 0
                                 ? `Rolls: ${sub.rolls.map((r) => `${r.percent}%`).join(' + ')} (Click to toggle RV highlight)`
@@ -791,6 +855,14 @@ export const BuildCard: React.FC<BuildCardProps> = ({
           </div>
         </div>
       </div>
+      <DetailInspectorModal
+        target={inspectedTarget}
+        build={build}
+        highlightedSet={highlightedSet}
+        charDetails={charDetails}
+        onCharDetailsLoaded={setCharDetails}
+        onClose={() => setInspectedTarget(null)}
+      />
     </section>
   );
 };

@@ -193,6 +193,14 @@ const SLOT_LABELS: Record<ArtifactSlotKey, string> = {
   EQUIP_DRESS: 'Circlet',
 };
 
+export function cleanTalentShortName(fullName?: string, fallback = 'Talent'): string {
+  if (!fullName) return fallback;
+  const trimmed = fullName
+    .replace(/^(?:Normal Attack|Elemental Skill|Elemental Burst)\s*[:：-]\s*/i, '')
+    .trim();
+  return trimmed || fullName;
+}
+
 export function extractReliquarySetId(icon?: string): string | null {
   if (!icon) return null;
   const match = /^UI_RelicIcon_(\d+)_\d+$/i.exec(icon);
@@ -695,6 +703,7 @@ export function parseAvatarBuild(
         mainValue,
         formattedMainValue: formatPropValue(mainProp, mainValue),
         critValue,
+        setId: setId ?? undefined,
         substats,
       });
     }

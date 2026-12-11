@@ -6,8 +6,12 @@ import type {
   ParsedCharacterBuild,
   SplashPosition,
 } from '../types/enka';
-import { detectServerFromUid } from '../services/enkaApi';
 import {
+  detectServerFromUid,
+  getCachedCharacterDetails,
+} from '../services/enkaApi';
+import {
+  cleanTalentShortName,
   computeArtifactRvPercent,
   computeBuildRvPercent,
   deriveAvatarFallbackIcon,
@@ -214,7 +218,8 @@ function useResolvedBuildMetrics(entry: LandscapeBuildEntry) {
   );
   const elStyle = ELEMENT_STYLES[build.element];
   const cvTier = getTotalCvTier(build.totalCritValue);
-  return { build, highlightedSet, totalRv, elStyle, cvTier };
+  const charDetails = getCachedCharacterDetails(build.avatarId, build.element);
+  return { build, highlightedSet, totalRv, elStyle, cvTier, charDetails };
 }
 
 /* ============================================================================
@@ -224,7 +229,7 @@ const SingleBuildLandscapePanel: React.FC<{
   entry: LandscapeBuildEntry;
   eagerImages: boolean;
 }> = ({ entry, eagerImages }) => {
-  const { build, highlightedSet, totalRv, elStyle, cvTier } =
+  const { build, highlightedSet, totalRv, elStyle, cvTier, charDetails } =
     useResolvedBuildMetrics(entry);
 
   return (
@@ -300,7 +305,11 @@ const SingleBuildLandscapePanel: React.FC<{
               <TalentPill
                 key={talent.id}
                 talent={talent}
-                label={TALENT_LABELS[idx] ?? `T${idx + 1}`}
+                label={cleanTalentShortName(
+                  charDetails?.talents[idx]?.name ?? talent.name,
+                  TALENT_LABELS[idx] ?? `T${idx + 1}`
+                )}
+                fallbackIcon={charDetails?.talents[idx]?.icon}
                 eagerImages={eagerImages}
               />
             ))}
@@ -377,7 +386,7 @@ const DualBuildLandscapePanel: React.FC<{
   entry: LandscapeBuildEntry;
   eagerImages: boolean;
 }> = ({ entry, eagerImages }) => {
-  const { build, highlightedSet, totalRv, elStyle, cvTier } =
+  const { build, highlightedSet, totalRv, elStyle, cvTier, charDetails } =
     useResolvedBuildMetrics(entry);
 
   return (
@@ -456,7 +465,11 @@ const DualBuildLandscapePanel: React.FC<{
               <TalentPill
                 key={talent.id}
                 talent={talent}
-                label={TALENT_LABELS[idx] ?? `T${idx + 1}`}
+                label={cleanTalentShortName(
+                  charDetails?.talents[idx]?.name ?? talent.name,
+                  TALENT_LABELS[idx] ?? `T${idx + 1}`
+                )}
+                fallbackIcon={charDetails?.talents[idx]?.icon}
                 eagerImages={eagerImages}
                 compact
               />
@@ -509,7 +522,7 @@ const ColumnBuildLandscapePanel: React.FC<{
   isThreeCol: boolean;
   eagerImages: boolean;
 }> = ({ entry, isThreeCol, eagerImages }) => {
-  const { build, highlightedSet, totalRv, elStyle, cvTier } =
+  const { build, highlightedSet, totalRv, elStyle, cvTier, charDetails } =
     useResolvedBuildMetrics(entry);
 
   return (
@@ -604,8 +617,11 @@ const ColumnBuildLandscapePanel: React.FC<{
               >
                 <div className="relative h-5 w-5 shrink-0 rounded-full border border-white/15 bg-slate-900 p-0.5 light:border-slate-300 light:bg-slate-800">
                   <EnkaImage
-                    icon={talent.icon}
-                    alt={TALENT_LABELS[idx] ?? 'Talent'}
+                    icon={talent.icon || charDetails?.talents[idx]?.icon || ''}
+                    alt={cleanTalentShortName(
+                      charDetails?.talents[idx]?.name ?? talent.name,
+                      TALENT_LABELS[idx] ?? 'Talent'
+                    )}
                     eager={eagerImages}
                     className="h-full w-full rounded-full object-contain"
                     fallbackText={TALENT_LABELS[idx]?.slice(0, 1)}
@@ -748,9 +764,10 @@ const ColumnBuildLandscapePanel: React.FC<{
 const TalentPill: React.FC<{
   talent: ParsedCharacterBuild['talents'][number];
   label: string;
+  fallbackIcon?: string;
   eagerImages: boolean;
   compact?: boolean;
-}> = ({ talent, label, eagerImages, compact = false }) => (
+}> = ({ talent, label, fallbackIcon, eagerImages, compact = false }) => (
   <div
     className={`flex items-center gap-2 rounded-xl border border-white/10 bg-[#090d16]/75 backdrop-blur-2xl light:border-slate-200/90 light:bg-white/82 ${
       compact ? 'px-2 py-1.5' : 'px-2.5 py-2'
@@ -762,7 +779,7 @@ const TalentPill: React.FC<{
       }`}
     >
       <EnkaImage
-        icon={talent.icon}
+        icon={talent.icon || fallbackIcon || ''}
         alt={label}
         eager={eagerImages}
         className="h-full w-full rounded-full object-contain"
@@ -774,7 +791,7 @@ const TalentPill: React.FC<{
       )}
     </div>
     <div className="min-w-0">
-      <div className="text-[10px] text-slate-400 light:text-slate-500">{label}</div>
+      <div className="truncate text-[10px] text-slate-300 light:text-slate-600">{label}</div>
       <div className="flex items-baseline gap-0.5 font-mono text-xs font-bold text-white tabular-nums light:text-slate-900">
         <span className={talent.extraLevel > 0 ? 'text-sky-300 light:text-sky-700' : ''}>
           {talent.totalLevel}
