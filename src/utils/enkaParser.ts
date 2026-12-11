@@ -373,16 +373,115 @@ export function computeArtifactRvPercent(
   );
 }
 
+const TRAVELER_DEPOT_ELEMENT_MAP: Record<number, EnkaElementKey> = {
+  2: 'Fire',
+  3: 'Water',
+  4: 'Wind',
+  5: 'Ice',
+  6: 'Rock',
+  7: 'Electric',
+  8: 'Grass',
+  9: 'Ice',
+};
+
+const FIGHT_PROP_TO_ELEMENT: Array<[string, EnkaElementKey]> = [
+  ['40', 'Fire'],
+  ['41', 'Electric'],
+  ['42', 'Water'],
+  ['43', 'Grass'],
+  ['44', 'Wind'],
+  ['45', 'Rock'],
+  ['46', 'Ice'],
+];
+
+export function inferTravelerElement(avatar: EnkaAvatarInfo): EnkaElementKey | undefined {
+  const fp = avatar.fightPropMap ?? {};
+  let bestEl: EnkaElementKey | undefined;
+  let bestVal = 0.001;
+  for (const [key, el] of FIGHT_PROP_TO_ELEMENT) {
+    const val = fp[key] ?? 0;
+    if (val > bestVal) {
+      bestVal = val;
+      bestEl = el;
+    }
+  }
+  if (bestEl) return bestEl;
+  if (avatar.skillDepotId) {
+    return TRAVELER_DEPOT_ELEMENT_MAP[avatar.skillDepotId % 100];
+  }
+  return undefined;
+}
+
+export function orderAvatarSkillIds(skillLevelMap?: Record<string, number>): number[] {
+  const sorted = Object.keys(skillLevelMap ?? {})
+    .map((k) => Number(k))
+    .sort((a, b) => a - b);
+  // Traveler's Normal Attack (100553 etc.) is typically a much higher ID than Skill & Burst
+  if (sorted.length === 3 && sorted[2] - sorted[1] > 100 && sorted[1] - sorted[0] <= 2) {
+    return [sorted[2], sorted[0], sorted[1]];
+  }
+  return sorted;
+}
+
+function resolveCostumeMeta(
+  avatarId: number,
+  costumeId: number | undefined,
+  charMeta: StoreCharacter | null,
+  store: CachedGameStore | null
+) {
+  if (!costumeId) return undefined;
+  const key = String(costumeId);
+  if (charMeta?.Costumes?.[key]) return charMeta.Costumes[key];
+
+  const chars = store?.characters;
+  if (!chars) return undefined;
+
+  if (chars[String(avatarId)]?.Costumes?.[key]) {
+    return chars[String(avatarId)].Costumes![key];
+  }
+  const prefix = `${avatarId}-`;
+  for (const [entryKey, entry] of Object.entries(chars)) {
+    if (entryKey.startsWith(prefix) && entry?.Costumes?.[key]) {
+      return entry.Costumes[key];
+    }
+  }
+  for (const entry of Object.values(chars)) {
+    if (entry?.Costumes?.[key]) {
+      return entry.Costumes[key];
+    }
+  }
+  return undefined;
+}
+
 function resolveCharacterMeta(
   avatar: EnkaAvatarInfo,
   store: CachedGameStore | null
 ): StoreCharacter | null {
-  if (!store?.characters) return null;
-  if (avatar.skillDepotId) {
-    const composite = store.characters[`${avatar.avatarId}-${avatar.skillDepotId}`];
+  const chars = store?.characters;
+  const isTraveler = avatar.avatarId === 10000005 || avatar.avatarId === 10000007;
+
+  if (chars && avatar.skillDepotId) {
+    const composite = chars[`${avatar.avatarId}-${avatar.skillDepotId}`];
     if (composite) return composite;
   }
-  return store.characters[String(avatar.avatarId)] ?? null;
+
+  if (isTraveler && avatar.skillDepotId) {
+    const fallbackBase =
+      chars?.[String(avatar.avatarId)] ??
+      (chars
+        ? Object.entries(chars).find(([k]) => k.startsWith(`${avatar.avatarId}-`))?.[1]
+        : undefined);
+    const inferredElement = inferTravelerElement(avatar) ?? fallbackBase?.Element;
+    return {
+      Element: inferredElement,
+      NameTextMapHash: fallbackBase?.NameTextMapHash,
+      SideIconName: fallbackBase?.SideIconName,
+      QualityType: fallbackBase?.QualityType ?? 'QUALITY_ORANGE',
+      Costumes: fallbackBase?.Costumes,
+    };
+  }
+
+  return chars?.[String(avatar.avatarId)] ?? null;
 }
 
 function resolveLoc(hash: string | number | undefined, store: CachedGameStore | null, fallback: string): string {
@@ -433,7 +532,8 @@ export function parseAvatarBuild(
   avatar: EnkaAvatarInfo,
   store: CachedGameStore | null,
   source: 'live' | 'archive',
-  archivedAt?: number
+  archivedAt?: number,
+  fallbackCostumeId?: number
 ): ParsedCharacterBuild {
   const charMeta = resolveCharacterMeta(avatar, store);
 
@@ -447,9 +547,11 @@ export function parseAvatarBuild(
     `Character #${avatar.avatarId}`
   );
 
-  const costume = avatar.costumeId ? charMeta?.Costumes?.[String(avatar.costumeId)] : undefined;
+  const effectiveCostumeId = avatar.costumeId ?? fallbackCostumeId;
+  const costume = resolveCostumeMeta(avatar.avatarId, effectiveCostumeId, charMeta, store);
   const sideIcon =
     costume?.sideIconName ??
+    (costume?.icon ? costume.icon.replace(/^UI_AvatarIcon_(?!Side_)/, 'UI_AvatarIcon_Side_') : undefined) ??
     charMeta?.SideIconName ??
     '';
 
@@ -465,7 +567,7 @@ export function parseAvatarBuild(
   // Talents
   const skillOrder =
     charMeta?.SkillOrder ??
-    Object.keys(avatar.skillLevelMap ?? {}).map((k) => Number(k));
+    orderAvatarSkillIds(avatar.skillLevelMap);
   const talents: ParsedTalent[] = skillOrder.slice(0, 3).map((skillId) => {
     const baseLevel = avatar.skillLevelMap?.[String(skillId)] ?? 1;
     const proudGroupId = charMeta?.ProudMap?.[String(skillId)];

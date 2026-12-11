@@ -5,12 +5,12 @@ export function getLandscapeCanvasSize(buildCount: number): {
   height: number;
 } {
   if (buildCount <= 1) {
-    return { width: 1520, height: 640 };
+    return { width: 1480, height: 620 };
   }
   if (buildCount === 2) {
-    return { width: 1840, height: 700 };
+    return { width: 1840, height: 800 };
   }
-  return { width: 1920, height: 820 };
+  return { width: 1920, height: 980 };
 }
 
 function waitForSingleImage(img: HTMLImageElement, timeoutMs: number): Promise<void> {
@@ -74,14 +74,31 @@ export async function exportElementToLandscapePng(
     window.requestAnimationFrame(() => resolve());
   });
 
-  const blob = await toBlob(node, {
-    width: options.width,
-    height: options.height,
-    pixelRatio: options.pixelRatio ?? 1.5,
-    backgroundColor: options.backgroundColor ?? '#090d16',
-    cacheBust: false,
-    skipFonts: true,
-  });
+  const captureWidth = Math.max(options.width, Math.ceil(node.scrollWidth));
+  const captureHeight = Math.max(options.height, Math.ceil(node.scrollHeight));
+  const prevHeight = node.style.height;
+  if (captureHeight > options.height) {
+    node.style.height = `${captureHeight}px`;
+    await new Promise<void>((resolve) => {
+      window.requestAnimationFrame(() => resolve());
+    });
+  }
+
+  let blob: Blob | null = null;
+  try {
+    blob = await toBlob(node, {
+      width: captureWidth,
+      height: captureHeight,
+      pixelRatio: options.pixelRatio ?? 1.5,
+      backgroundColor: options.backgroundColor ?? '#090d16',
+      cacheBust: false,
+      skipFonts: true,
+    });
+  } finally {
+    if (captureHeight > options.height) {
+      node.style.height = prevHeight;
+    }
+  }
 
   if (!blob) {
     throw new Error('Failed to generate PNG blob.');

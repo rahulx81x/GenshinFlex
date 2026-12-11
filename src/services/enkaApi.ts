@@ -10,7 +10,11 @@ import {
   isGameStoreFresh,
   saveGameStore,
 } from '../utils/storage';
-import { extractReliquarySetId } from '../utils/enkaParser';
+import {
+  extractReliquarySetId,
+  inferTravelerElement,
+  orderAvatarSkillIds,
+} from '../utils/enkaParser';
 
 // /api/store serves live Enka/GitHub raw store without jsDelivr @master stale cache
 const STORE_BASE_URLS = [
@@ -33,24 +37,35 @@ export class EnkaApiError extends Error {
   }
 }
 
-export function getUiImageUrl(iconName: string): string {
+function normalizeIconName(iconName: string): string {
   if (!iconName) return '';
-  return `https://enka.network/ui/${iconName}.png`;
+  return iconName
+    .replace(/^\/?(?:api\/)?(?:ui|assets\/UI)\//i, '')
+    .replace(/\.png$/i, '');
+}
+
+export function getUiImageUrl(iconName: string): string {
+  const clean = normalizeIconName(iconName);
+  if (!clean) return '';
+  return `https://enka.network/ui/${clean}.png`;
 }
 
 export function getFallbackUiImageUrl(iconName: string): string {
-  if (!iconName) return '';
-  return `https://gi.yatta.moe/assets/UI/${iconName}.png`;
+  const clean = normalizeIconName(iconName);
+  if (!clean) return '';
+  return `https://gi.yatta.moe/assets/UI/${clean}.png`;
 }
 
 export function getProxyUiImageUrl(iconName: string): string {
-  if (!iconName) return '';
-  return `/api/ui/${iconName}.png`;
+  const clean = normalizeIconName(iconName);
+  if (!clean) return '';
+  return `/api/ui/${clean}.png`;
 }
 
 export function getProxyYattaUiImageUrl(iconName: string): string {
-  if (!iconName) return '';
-  return `/api/yatta-ui/${iconName}.png`;
+  const clean = normalizeIconName(iconName);
+  if (!clean) return '';
+  return `/api/yatta-ui/${clean}.png`;
 }
 
 export function detectServerFromUid(uid: string): {
@@ -237,10 +252,17 @@ export async function fetchUidShowcase(uid: string): Promise<{
   throw new EnkaApiError('Unable to reach Enka.Network.', 500);
 }
 
+interface YattaCostumeEntry {
+  id?: number | string;
+  icon?: string;
+  art?: string;
+  sideIconName?: string;
+}
+
 interface YattaAvatarPayload {
   response?: number;
   data?: {
-    id?: number;
+    id?: number | string;
     rank?: number;
     name?: string;
     element?: EnkaElementKey;
@@ -258,6 +280,9 @@ interface YattaAvatarPayload {
         icon?: string;
       }
     >;
+    other?: {
+      costume?: YattaCostumeEntry[] | Record<string, YattaCostumeEntry>;
+    };
   };
 }
 
@@ -278,6 +303,74 @@ interface YattaWeaponPayload {
   };
 }
 
+const ENKA_TO_YATTA_ELEMENT_SLUG: Record<EnkaElementKey, string> = {
+  Fire: 'pyro',
+  Water: 'hydro',
+  Wind: 'anemo',
+  Electric: 'electro',
+  Grass: 'dendro',
+  Ice: 'cryo',
+  Rock: 'geo',
+};
+
+function isTravelerAvatar(avatarId: number): boolean {
+  return avatarId === 10000005 || avatarId === 10000007;
+}
+
+function getCharacterStoreKey(avatar: EnkaAvatarInfo): string {
+  if (isTravelerAvatar(avatar.avatarId) && avatar.skillDepotId) {
+    return `${avatar.avatarId}-${avatar.skillDepotId}`;
+  }
+  return String(avatar.avatarId);
+}
+
+function hasCostumeInStore(
+  existingChars: Record<string, StoreCharacter>,
+  avatarId: number,
+  costumeId: number | undefined
+): boolean {
+  if (!costumeId) return true;
+  const cKey = String(costumeId);
+  if (existingChars[String(avatarId)]?.Costumes?.[cKey]) return true;
+  const prefix = `${avatarId}-`;
+  for (const [k, entry] of Object.entries(existingChars)) {
+    if (k.startsWith(prefix) && entry?.Costumes?.[cKey]) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function extractYattaCostumes(
+  rawCostume?: YattaCostumeEntry[] | Record<string, YattaCostumeEntry>
+): StoreCharacter['Costumes'] | undefined {
+  if (!rawCostume) return undefined;
+  const out: NonNullable<StoreCharacter['Costumes']> = {};
+  const entries: Array<[string | number | undefined, YattaCostumeEntry]> = Array.isArray(rawCostume)
+    ? rawCostume.map((item) => [item?.id, item])
+    : Object.entries(rawCostume).map(([k, item]) => [item?.id ?? k, item]);
+
+  for (const [rawId, item] of entries) {
+    if (!item || rawId === undefined || rawId === null) continue;
+    const idStr = String(rawId);
+    const icon = item.icon ? normalizeIconName(item.icon) : undefined;
+    const sideIconName = item.sideIconName
+      ? normalizeIconName(item.sideIconName)
+      : icon
+        ? icon.replace(/^UI_AvatarIcon_(?!Side_)/, 'UI_AvatarIcon_Side_')
+        : undefined;
+    const art = item.art
+      ? normalizeIconName(item.art)
+      : icon
+        ? icon.replace(/^UI_AvatarIcon_/, 'UI_Costume_')
+        : undefined;
+    if (sideIconName || icon || art) {
+      out[idStr] = { sideIconName, icon, art };
+    }
+  }
+  return Object.keys(out).length > 0 ? out : undefined;
+}
+
 export function findMissingStoreKeys(
   store: CachedGameStore | null,
   avatars: EnkaAvatarInfo[]
@@ -290,17 +383,22 @@ export function findMissingStoreKeys(
   const existingLoc = store?.loc ?? {};
   const existingSets = store?.reliquarySets ?? {};
 
-  const missingAvatarMap = new Map<number, EnkaAvatarInfo>();
+  const missingAvatarMap = new Map<string, EnkaAvatarInfo>();
   const missingRelicSetIds = new Set<string>();
   const missingWeaponMap = new Map<number, { itemId: number; nameHash?: string | number }>();
 
   for (const av of avatars) {
-    const compositeKey = av.skillDepotId ? `${av.avatarId}-${av.skillDepotId}` : null;
-    const hasChar =
-      (compositeKey && existingChars[compositeKey]) ||
-      Boolean(existingChars[String(av.avatarId)]);
-    if (!hasChar) {
-      missingAvatarMap.set(av.avatarId, av);
+    const storeKey = getCharacterStoreKey(av);
+    const charEntry = isTravelerAvatar(av.avatarId) && av.skillDepotId
+      ? existingChars[storeKey]
+      : (av.skillDepotId ? existingChars[`${av.avatarId}-${av.skillDepotId}`] : undefined) ??
+        existingChars[String(av.avatarId)];
+
+    const missingConsts = !charEntry?.Consts || charEntry.Consts.length === 0;
+    const missingCostume = Boolean(av.costumeId) && !hasCostumeInStore(existingChars, av.avatarId, av.costumeId);
+
+    if (!charEntry || missingConsts || missingCostume) {
+      missingAvatarMap.set(storeKey, av);
     }
 
     for (const item of av.equipList ?? []) {
@@ -378,51 +476,108 @@ export async function hydrateMissingStoreData(
 
   await Promise.all([
     ...missingAvatars.map(async (av) => {
-      const urls = [
-        `/api/yatta-avatar/${av.avatarId}`,
-        `https://gi.yatta.moe/api/v2/en/avatar/${av.avatarId}`,
-      ];
+      const storeKey = getCharacterStoreKey(av);
+      const isTraveler = isTravelerAvatar(av.avatarId) && Boolean(av.skillDepotId);
+      const inferredEl = isTraveler ? inferTravelerElement(av) : undefined;
+      const elSlug = inferredEl ? ENKA_TO_YATTA_ELEMENT_SLUG[inferredEl] : undefined;
+
+      const candidateYattaIds = isTraveler
+        ? [
+            ...(elSlug ? [`${av.avatarId}-${elSlug}`] : []),
+            storeKey,
+          ]
+        : [String(av.avatarId)];
+
+      const urls = candidateYattaIds.flatMap((yId) => [
+        `/api/yatta-avatar/${yId}`,
+        `https://gi.yatta.moe/api/v2/en/avatar/${yId}`,
+      ]);
+
+      let hydrated = false;
       for (const url of urls) {
         try {
           const payload = await fetchJson<YattaAvatarPayload>(url, 6000);
           const d = payload?.data;
           if (!d?.name) continue;
 
-          const nameHash = `yatta_name_${av.avatarId}`;
+          const nameHash = `yatta_name_${storeKey}`;
           addedLoc[nameHash] = d.name;
 
-          const skillIds = Object.keys(av.skillLevelMap ?? {}).map((k) => Number(k));
-          const yattaCombatTalents = Object.values(d.talent ?? {}).filter(
-            (t) => t && (t.type === 0 || t.type === 1) && t.icon
-          );
+          const skillIds = orderAvatarSkillIds(av.skillLevelMap);
+          const yattaCombatTalents = Object.entries(d.talent ?? {})
+            .sort(([a], [b]) => Number(a) - Number(b))
+            .map(([, t]) => t)
+            .filter((t) => t && (t.type === 0 || t.type === 1) && t.icon);
+
           const skillsMap: Record<string, string> = {};
           skillIds.slice(0, 3).forEach((sid, idx) => {
             const icon = yattaCombatTalents[idx]?.icon;
-            if (icon) skillsMap[String(sid)] = icon;
+            if (icon) skillsMap[String(sid)] = normalizeIconName(icon);
           });
 
           const sideIcon = d.icon
-            ? d.icon.replace(/^UI_AvatarIcon_(?!Side_)/, 'UI_AvatarIcon_Side_')
+            ? normalizeIconName(d.icon).replace(/^UI_AvatarIcon_(?!Side_)/, 'UI_AvatarIcon_Side_')
             : undefined;
 
           const constsList = Object.entries(d.constellation ?? {})
             .sort(([a], [b]) => Number(a) - Number(b))
             .map(([, entry]) => entry?.icon)
-            .filter((ic): ic is string => Boolean(ic));
+            .filter((ic): ic is string => Boolean(ic))
+            .map(normalizeIconName);
 
-          addedChars[String(av.avatarId)] = {
-            Element: d.element,
-            NameTextMapHash: nameHash,
-            SideIconName: sideIcon,
-            QualityType: d.rank === 4 ? 'QUALITY_PURPLE' : 'QUALITY_ORANGE',
-            SkillOrder: skillIds.slice(0, 3),
-            Skills: skillsMap,
-            Consts: constsList.length > 0 ? constsList : undefined,
+          const existingEntry = existingChars[storeKey];
+          const costumes = extractYattaCostumes(d.other?.costume);
+
+          addedChars[storeKey] = {
+            Element: d.element ?? existingEntry?.Element ?? inferredEl,
+            NameTextMapHash: existingEntry?.NameTextMapHash ?? nameHash,
+            SideIconName: existingEntry?.SideIconName ?? sideIcon,
+            QualityType: existingEntry?.QualityType ?? (d.rank === 4 ? 'QUALITY_PURPLE' : 'QUALITY_ORANGE'),
+            SkillOrder: existingEntry?.SkillOrder ?? skillIds.slice(0, 3),
+            Skills: Object.keys(skillsMap).length > 0 ? { ...skillsMap, ...existingEntry?.Skills } : existingEntry?.Skills,
+            ProudMap: existingEntry?.ProudMap,
+            Consts: existingEntry?.Consts && existingEntry.Consts.length > 0
+              ? existingEntry.Consts
+              : constsList.length > 0
+                ? constsList
+                : undefined,
+            Costumes: { ...costumes, ...existingEntry?.Costumes },
           };
+          hydrated = true;
           break;
         } catch {
           // Try next endpoint
         }
+      }
+
+      // If Traveler costume wasn't on the elemental variant, check anemo/base Yatta entry for costumes only
+      if (isTraveler && av.costumeId && !addedChars[storeKey]?.Costumes?.[String(av.costumeId)]) {
+        const costumeUrls = [
+          `/api/yatta-avatar/${av.avatarId}-anemo`,
+          `https://gi.yatta.moe/api/v2/en/avatar/${av.avatarId}-anemo`,
+          `/api/yatta-avatar/${av.avatarId}`,
+          `https://gi.yatta.moe/api/v2/en/avatar/${av.avatarId}`,
+        ];
+        for (const cUrl of costumeUrls) {
+          try {
+            const payload = await fetchJson<YattaAvatarPayload>(cUrl, 5000);
+            const costumes = extractYattaCostumes(payload?.data?.other?.costume);
+            if (costumes && costumes[String(av.costumeId)]) {
+              const prev = addedChars[storeKey] ?? existingChars[storeKey] ?? {};
+              addedChars[storeKey] = {
+                ...prev,
+                Costumes: { ...costumes, ...prev.Costumes },
+              };
+              break;
+            }
+          } catch {
+            // Try next costume URL
+          }
+        }
+      }
+
+      if (!hydrated && isTraveler && !addedChars[storeKey] && existingChars[storeKey]) {
+        // Leave existing intact if no network data returned
       }
     }),
     ...missingRelicSetIds.map(async (setId) => {

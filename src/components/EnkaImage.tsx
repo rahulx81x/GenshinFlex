@@ -14,6 +14,7 @@ interface EnkaImageProps {
   draggable?: boolean;
   fallbackText?: string;
   fallbackIcon?: string;
+  fallbackClassName?: string;
   eager?: boolean;
 }
 
@@ -30,6 +31,7 @@ export const EnkaImage: React.FC<EnkaImageProps> = ({
   draggable,
   fallbackText,
   fallbackIcon,
+  fallbackClassName,
   eager = false,
 }) => {
   const currentKey = `${icon}|${fallbackIcon ?? ''}|${eager ? '1' : '0'}`;
@@ -69,7 +71,9 @@ export const EnkaImage: React.FC<EnkaImageProps> = ({
   if (!icon || !candidate) {
     return (
       <div
-        className={`flex items-center justify-center bg-slate-800/70 text-xs font-semibold text-slate-400 ${className}`}
+        className={`flex items-center justify-center text-xs font-semibold ${
+          fallbackClassName ?? 'bg-slate-800/70 text-slate-400'
+        } ${className}`}
         aria-label={alt}
       >
         {fallbackText ?? alt.slice(0, 2).toUpperCase()}

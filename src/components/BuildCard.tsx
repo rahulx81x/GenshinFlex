@@ -41,6 +41,7 @@ interface BuildCardProps {
   playerInfo?: EnkaPlayerInfo;
   isLive: boolean;
   theme?: AppTheme;
+  hideUid?: boolean;
   highlightedProps: string[];
   splashPosition: SplashPosition;
   onChangeSplashPosition: (pos: SplashPosition) => void;
@@ -62,6 +63,7 @@ export const BuildCard: React.FC<BuildCardProps> = ({
   playerInfo,
   isLive,
   theme = 'dark',
+  hideUid = false,
   highlightedProps,
   splashPosition,
   onChangeSplashPosition,
@@ -108,7 +110,7 @@ export const BuildCard: React.FC<BuildCardProps> = ({
           height,
           pixelRatio: 1.5,
           backgroundColor: theme === 'light' ? '#f1f5f9' : '#090d16',
-          filename: `GenshinFlex_${safeName}_${uid}.png`,
+          filename: hideUid ? `GenshinFlex_${safeName}.png` : `GenshinFlex_${safeName}_${uid}.png`,
         });
       } catch (err) {
         if (!cancelled) {
@@ -127,7 +129,7 @@ export const BuildCard: React.FC<BuildCardProps> = ({
     return () => {
       cancelled = true;
     };
-  }, [exporting, build.name, uid, theme]);
+  }, [exporting, build.name, uid, theme, hideUid]);
 
   const handleExportPng = () => {
     if (exporting) return;
@@ -141,7 +143,7 @@ export const BuildCard: React.FC<BuildCardProps> = ({
     Math.abs(splashPosition.scale - DEFAULT_SPLASH_POSITION.scale) > 0.01;
 
   const handleArtPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (e.button !== 0) return;
+    if (!isRepositioning || e.button !== 0) return;
     const rect = leftPaneRef.current?.getBoundingClientRect();
     if (!rect || rect.width === 0 || rect.height === 0) return;
 
@@ -293,6 +295,7 @@ export const BuildCard: React.FC<BuildCardProps> = ({
             entries={[{ build, highlightedProps, splashPosition }]}
             uid={uid}
             playerInfo={playerInfo}
+            hideUid={hideUid}
             theme={theme}
             eagerImages
           />
@@ -325,16 +328,18 @@ export const BuildCard: React.FC<BuildCardProps> = ({
           {/* LEFT COLUMN: Full-Bleed Character Splash Art Fading Behind Core Info & Talents */}
           <div
             ref={leftPaneRef}
-            onPointerDown={handleArtPointerDown}
-            onPointerMove={handleArtPointerMove}
-            onPointerUp={handleArtPointerEnd}
-            onPointerCancel={handleArtPointerEnd}
-            className={`relative flex min-h-[430px] touch-none flex-col justify-between overflow-hidden rounded-2xl border bg-[#090d16] p-3.5 select-none lg:col-span-4 light:bg-slate-100 ${
+            onPointerDown={isRepositioning ? handleArtPointerDown : undefined}
+            onPointerMove={isRepositioning ? handleArtPointerMove : undefined}
+            onPointerUp={isRepositioning ? handleArtPointerEnd : undefined}
+            onPointerCancel={isRepositioning ? handleArtPointerEnd : undefined}
+            className={`relative flex min-h-[430px] flex-col justify-between overflow-hidden rounded-2xl border bg-[#090d16] p-3.5 lg:col-span-4 light:bg-slate-100 ${
               isRepositioning
-                ? 'border-sky-400/50 ring-2 ring-sky-400/30'
+                ? `touch-none select-none border-sky-400/50 ring-2 ring-sky-400/30 ${
+                    isDraggingArt ? 'cursor-grabbing' : 'cursor-grab'
+                  }`
                 : 'border-white/10 light:border-slate-200'
-            } ${isDraggingArt ? 'cursor-grabbing' : 'cursor-grab'}`}
-            title="Drag to reposition character artwork"
+            }`}
+            title={isRepositioning ? 'Drag to reposition character artwork' : undefined}
           >
             {/* Ambient Element Glow Behind Art */}
             <div
@@ -503,8 +508,7 @@ export const BuildCard: React.FC<BuildCardProps> = ({
               <div className="flex items-center justify-between text-[11px] font-semibold tracking-wider text-slate-300 uppercase drop-shadow light:text-slate-600 light:drop-shadow-none">
                 <span>Combat Talents</span>
                 <span className="font-mono text-slate-400 light:text-slate-500">
-                  {nickname ? `${nickname} · ` : ''}
-                  {uid}
+                  {hideUid ? nickname ?? 'Traveler' : `${nickname ? `${nickname} · ` : ''}${uid}`}
                 </span>
               </div>
               <div className="grid grid-cols-3 gap-2">
@@ -519,8 +523,9 @@ export const BuildCard: React.FC<BuildCardProps> = ({
                         <EnkaImage
                           icon={talent.icon}
                           alt={labels[idx] ?? 'Talent'}
-                          className="h-full w-full object-contain"
+                          className="h-full w-full rounded-full object-contain"
                           fallbackText={labels[idx]?.slice(0, 1)}
+                          fallbackClassName="rounded-full bg-transparent text-[10px] font-bold text-slate-200"
                         />
                         {talent.isCrowned && (
                           <Crown className="absolute -top-1.5 -right-1.5 h-3.5 w-3.5 fill-amber-400 text-amber-300 drop-shadow" />

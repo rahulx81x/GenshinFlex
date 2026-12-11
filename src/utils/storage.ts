@@ -8,13 +8,14 @@ import type {
   StoreCharacter,
 } from '../types/enka';
 
-export const STORE_CACHE_KEY = 'genshin_flex_store_v5';
+export const STORE_CACHE_KEY = 'genshin_flex_store_v6';
 export const ACTIVE_UID_KEY = 'genshin_flex_uid';
 export const LIVE_CACHE_PREFIX = 'genshin_flex_live_';
 export const ARCHIVE_CACHE_PREFIX = 'genshin_flex_archive_';
 export const RV_HIGHLIGHT_PREFIX = 'genshin_flex_rv_';
 export const SPLASH_POS_PREFIX = 'genshin_flex_splash_';
 export const THEME_KEY = 'genshin_flex_theme';
+export const HIDE_UID_KEY = 'genshin_flex_hide_uid';
 
 export type AppTheme = 'dark' | 'light';
 
@@ -29,6 +30,18 @@ export function getSavedTheme(): AppTheme {
 
 export function saveTheme(theme: AppTheme): void {
   safeSetItem(THEME_KEY, theme);
+}
+
+export function getSavedHideUid(): boolean {
+  try {
+    return localStorage.getItem(HIDE_UID_KEY) === 'true';
+  } catch {
+    return false;
+  }
+}
+
+export function saveHideUid(hide: boolean): void {
+  safeSetItem(HIDE_UID_KEY, hide ? 'true' : 'false');
 }
 
 export const DEFAULT_SPLASH_POSITION: SplashPosition = { x: 0, y: 0, scale: 1.15 };
@@ -103,6 +116,7 @@ export function saveGameStore(store: CachedGameStore): boolean {
     localStorage.removeItem('genshin_flex_store_v2');
     localStorage.removeItem('genshin_flex_store_v3');
     localStorage.removeItem('genshin_flex_store_v4');
+    localStorage.removeItem('genshin_flex_store_v5');
   } catch {
     /* ignore */
   }

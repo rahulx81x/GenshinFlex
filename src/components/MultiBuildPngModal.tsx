@@ -4,6 +4,8 @@ import {
   ArrowRight,
   Check,
   Download,
+  Eye,
+  EyeOff,
   Image as ImageIcon,
   Loader2,
   Moon,
@@ -39,6 +41,8 @@ interface MultiBuildPngModalProps {
   uid: string;
   playerInfo?: EnkaPlayerInfo;
   theme?: AppTheme;
+  hideUid?: boolean;
+  onToggleHideUid?: () => void;
   getHighlightedProps: (build: ParsedCharacterBuild) => string[];
   getSplashPosition: (avatarId: number) => SplashPosition;
 }
@@ -54,6 +58,8 @@ export const MultiBuildPngModal: React.FC<MultiBuildPngModalProps> = ({
   uid,
   playerInfo,
   theme = 'dark',
+  hideUid = false,
+  onToggleHideUid,
   getHighlightedProps,
   getSplashPosition,
 }) => {
@@ -148,7 +154,7 @@ export const MultiBuildPngModal: React.FC<MultiBuildPngModalProps> = ({
           height: canvasSize.height,
           pixelRatio: 1.5,
           backgroundColor: pngTheme === 'light' ? '#f1f5f9' : '#090d16',
-          filename: `GenshinFlex_${names}_${uid}.png`,
+          filename: hideUid ? `GenshinFlex_${names}.png` : `GenshinFlex_${names}_${uid}.png`,
         });
       } catch (err) {
         if (!cancelled) {
@@ -167,7 +173,7 @@ export const MultiBuildPngModal: React.FC<MultiBuildPngModalProps> = ({
     return () => {
       cancelled = true;
     };
-  }, [exporting, isOpen, selectedEntries, canvasSize.width, canvasSize.height, uid, pngTheme]);
+  }, [exporting, isOpen, selectedEntries, canvasSize.width, canvasSize.height, uid, pngTheme, hideUid]);
 
   if (!isOpen) return null;
 
@@ -285,6 +291,31 @@ export const MultiBuildPngModal: React.FC<MultiBuildPngModalProps> = ({
                   )}
                 </button>
 
+                {onToggleHideUid && (
+                  <button
+                    type="button"
+                    onClick={onToggleHideUid}
+                    className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs transition ${
+                      hideUid
+                        ? 'border-sky-400/40 bg-sky-500/15 text-sky-200 hover:bg-sky-500/25 light:border-sky-400 light:bg-sky-50 light:text-sky-700 light:hover:bg-sky-100'
+                        : 'border-white/10 bg-white/[0.03] text-slate-300 hover:bg-white/[0.06] light:border-slate-300 light:bg-white light:text-slate-700 light:hover:bg-slate-100'
+                    }`}
+                    title={hideUid ? 'Show UID' : 'Hide UID'}
+                  >
+                    {hideUid ? (
+                      <>
+                        <EyeOff className="h-3 w-3 text-sky-300 light:text-sky-600" />
+                        UID Hidden
+                      </>
+                    ) : (
+                      <>
+                        <Eye className="h-3 w-3 text-slate-400 light:text-slate-500" />
+                        Hide UID
+                      </>
+                    )}
+                  </button>
+                )}
+
                 <label className="flex cursor-pointer items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-1 text-xs text-slate-300 hover:bg-white/[0.06] light:border-slate-300 light:bg-white light:text-slate-700 light:hover:bg-slate-100">
                   <input
                     type="checkbox"
@@ -292,7 +323,7 @@ export const MultiBuildPngModal: React.FC<MultiBuildPngModalProps> = ({
                     onChange={(e) => setShowPlayerInfo(e.target.checked)}
                     className="h-3.5 w-3.5 rounded border-slate-600 bg-slate-900 text-sky-500 light:border-slate-300 light:bg-white"
                   />
-                  Show UID & Profile
+                  {hideUid ? 'Show Profile' : 'Show UID & Profile'}
                 </label>
 
                 {allBuilds.length > 1 && (
@@ -495,6 +526,7 @@ export const MultiBuildPngModal: React.FC<MultiBuildPngModalProps> = ({
                     uid={uid}
                     playerInfo={playerInfo}
                     showPlayerInfo={showPlayerInfo}
+                    hideUid={hideUid}
                     theme={pngTheme}
                     eagerImages
                   />
@@ -557,6 +589,7 @@ export const MultiBuildPngModal: React.FC<MultiBuildPngModalProps> = ({
             uid={uid}
             playerInfo={playerInfo}
             showPlayerInfo={showPlayerInfo}
+            hideUid={hideUid}
             theme={pngTheme}
             eagerImages
           />

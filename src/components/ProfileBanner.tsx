@@ -3,6 +3,8 @@ import {
   Archive,
   Check,
   Copy,
+  Eye,
+  EyeOff,
   Layers,
   LogOut,
   Moon,
@@ -31,7 +33,9 @@ interface ProfileBannerProps {
   liveCount: number;
   archiveCount: number;
   theme: AppTheme;
+  hideUid: boolean;
   onToggleTheme: () => void;
+  onToggleHideUid: () => void;
   onChangeViewMode: (mode: ShowcaseViewMode) => void;
   onRefresh: () => void;
   onSwitchUid: (wipeArchive: boolean) => void;
@@ -61,7 +65,9 @@ export const ProfileBanner: React.FC<ProfileBannerProps> = ({
   liveCount,
   archiveCount,
   theme,
+  hideUid,
   onToggleTheme,
+  onToggleHideUid,
   onChangeViewMode,
   onRefresh,
   onSwitchUid,
@@ -164,6 +170,30 @@ export const ProfileBanner: React.FC<ProfileBannerProps> = ({
             <span className="hidden sm:inline">Clear All Cache</span>
           </button>
 
+          {/* Hide / Show UID Toggle */}
+          <button
+            type="button"
+            onClick={onToggleHideUid}
+            title={hideUid ? 'Show UID in UI & PNG exports' : 'Hide UID in UI & PNG exports'}
+            className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition ${
+              hideUid
+                ? 'border-sky-400/40 bg-sky-500/15 text-sky-200 hover:bg-sky-500/25 light:border-sky-400 light:bg-sky-50 light:text-sky-700 light:hover:bg-sky-100'
+                : 'border-white/10 bg-white/5 text-slate-200 hover:bg-white/10 light:border-slate-300 light:bg-slate-50 light:text-slate-700 light:hover:bg-slate-100'
+            }`}
+          >
+            {hideUid ? (
+              <>
+                <EyeOff className="h-3.5 w-3.5 text-sky-300 light:text-sky-600" />
+                <span className="hidden sm:inline">UID Hidden</span>
+              </>
+            ) : (
+              <>
+                <Eye className="h-3.5 w-3.5 text-slate-400 light:text-slate-500" />
+                <span className="hidden sm:inline">Hide UID</span>
+              </>
+            )}
+          </button>
+
           {/* Theme Toggle */}
           <button
             type="button"
@@ -191,22 +221,24 @@ export const ProfileBanner: React.FC<ProfileBannerProps> = ({
         <div className="space-y-1.5">
           <div className="flex flex-wrap items-center gap-2.5">
             <h2 className="text-xl font-bold tracking-tight text-white sm:text-2xl light:text-slate-900">
-              {playerInfo?.nickname ?? `Traveler ${uid}`}
+              {playerInfo?.nickname ?? (hideUid ? 'Traveler' : `Traveler ${uid}`)}
             </h2>
 
-            <button
-              type="button"
-              onClick={handleCopyUid}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 font-mono text-xs text-slate-300 transition hover:border-sky-400/40 hover:text-white light:border-slate-300 light:bg-slate-100 light:text-slate-700 light:hover:border-sky-500 light:hover:text-slate-900"
-              title="Copy UID"
-            >
-              UID {uid}
-              {copied ? (
-                <Check className="h-3 w-3 text-emerald-400 light:text-emerald-600" />
-              ) : (
-                <Copy className="h-3 w-3 text-slate-400 light:text-slate-500" />
-              )}
-            </button>
+            {!hideUid && (
+              <button
+                type="button"
+                onClick={handleCopyUid}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 font-mono text-xs text-slate-300 transition hover:border-sky-400/40 hover:text-white light:border-slate-300 light:bg-slate-100 light:text-slate-700 light:hover:border-sky-500 light:hover:text-slate-900"
+                title="Copy UID"
+              >
+                UID {uid}
+                {copied ? (
+                  <Check className="h-3 w-3 text-emerald-400 light:text-emerald-600" />
+                ) : (
+                  <Copy className="h-3 w-3 text-slate-400 light:text-slate-500" />
+                )}
+              </button>
+            )}
 
             {server && (
               <span
@@ -285,7 +317,7 @@ export const ProfileBanner: React.FC<ProfileBannerProps> = ({
           <div className="w-full max-w-md rounded-2xl border border-white/15 bg-[#101624] p-6 shadow-2xl light:border-slate-200 light:bg-white">
             <h3 className="text-lg font-bold text-white light:text-slate-900">Switch or Clear Active UID</h3>
             <p className="mt-1.5 text-sm text-slate-400 light:text-slate-600">
-              Clears the active UID (<span className="font-mono text-slate-200 light:text-slate-800">{uid}</span>) and returns to the UID entry screen.
+              Clears the active UID{hideUid ? '' : <> (<span className="font-mono text-slate-200 light:text-slate-800">{uid}</span>)</>} and returns to the UID entry screen.
             </p>
 
             <label className="mt-4 flex cursor-pointer items-start gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-3.5 light:border-slate-200 light:bg-slate-50">
@@ -296,7 +328,7 @@ export const ProfileBanner: React.FC<ProfileBannerProps> = ({
                 className="mt-0.5 h-4 w-4 rounded border-slate-600 bg-slate-900 text-rose-500 focus:ring-rose-500 light:border-slate-300 light:bg-white"
               />
               <span className="text-xs leading-relaxed text-slate-300 light:text-slate-600">
-                Also wipe the <strong className="text-white light:text-slate-900">{archiveCount}</strong> locally archived character build(s) and live cache for UID <span className="font-mono">{uid}</span>
+                Also wipe the <strong className="text-white light:text-slate-900">{archiveCount}</strong> locally archived character build(s) and live cache{hideUid ? ' for this account' : <> for UID <span className="font-mono">{uid}</span></>}
               </span>
             </label>
 

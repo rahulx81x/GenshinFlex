@@ -39,6 +39,7 @@ import {
   getCacheStats,
   getLivePayload,
   getSavedHighlightedSubstats,
+  getSavedHideUid,
   getSavedSplashPosition,
   getSavedTheme,
   getSavedUid,
@@ -46,6 +47,7 @@ import {
   mergeAvatarsIntoArchive,
   removeArchivedAvatar,
   saveActiveUid,
+  saveHideUid,
   saveHighlightedSubstats,
   saveLivePayload,
   saveSplashPosition,
@@ -54,6 +56,7 @@ import {
 
 export function App() {
   const [theme, setTheme] = useState<AppTheme>(() => getSavedTheme());
+  const [hideUid, setHideUid] = useState<boolean>(() => getSavedHideUid());
   const [activeUid, setActiveUid] = useState<string | null>(() => getSavedUid());
   const [store, setStore] = useState<CachedGameStore | null>(() => getCachedGameStore());
   const [livePayload, setLivePayload] = useState<CachedLivePayload | null>(() => {
@@ -99,6 +102,14 @@ export function App() {
     setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
   }, []);
 
+  const handleToggleHideUid = useCallback(() => {
+    setHideUid((prev) => {
+      const next = !prev;
+      saveHideUid(next);
+      return next;
+    });
+  }, []);
+
   // Tick down both Enka TTL refresh cooldown & 429 rate-limit timer
   useEffect(() => {
     const updateTimers = () => {
@@ -121,10 +132,21 @@ export function App() {
   useEffect(() => {
     if (!activeUid || livePayload?.isSample) return;
 
+    const showCostumeMap = new Map<number, number>();
+    for (const s of livePayload?.data.playerInfo?.showAvatarInfoList ?? []) {
+      if (s.costumeId) showCostumeMap.set(s.avatarId, s.costumeId);
+    }
+
     const allAvatars = [
       ...(livePayload?.data.avatarInfoList ?? []),
       ...Object.values(archivedMap).map((e) => e.avatar),
-    ];
+    ].map((av) =>
+      av.costumeId
+        ? av
+        : showCostumeMap.has(av.avatarId)
+          ? { ...av, costumeId: showCostumeMap.get(av.avatarId) }
+          : av
+    );
 
     if (!isGameStoreFresh(store)) {
       setIsStoreSyncing(true);
@@ -150,8 +172,10 @@ export function App() {
     }
 
     const detected = findMissingStoreKeys(store, allAvatars);
+    const avatarFixKey = (a: { avatarId: number; skillDepotId?: number; costumeId?: number }) =>
+      `char:${a.avatarId}:${a.skillDepotId ?? ''}:${a.costumeId ?? ''}`;
     const unattemptedAvatars = detected.missingAvatars.filter(
-      (a) => !attemptedStoreFixRef.current.has(`char:${a.avatarId}`)
+      (a) => !attemptedStoreFixRef.current.has(avatarFixKey(a))
     );
     const unattemptedSets = detected.missingRelicSetIds.filter(
       (id) => !attemptedStoreFixRef.current.has(`relic:${id}`)
@@ -165,7 +189,7 @@ export function App() {
       unattemptedSets.length > 0 ||
       unattemptedWeapons.length > 0
     ) {
-      unattemptedAvatars.forEach((a) => attemptedStoreFixRef.current.add(`char:${a.avatarId}`));
+      unattemptedAvatars.forEach((a) => attemptedStoreFixRef.current.add(avatarFixKey(a)));
       unattemptedSets.forEach((id) => attemptedStoreFixRef.current.add(`relic:${id}`));
       unattemptedWeapons.forEach((w) => attemptedStoreFixRef.current.add(`weapon:${w.itemId}`));
 
@@ -201,10 +225,26 @@ export function App() {
     [livePayload?.isSample, store]
   );
 
+  const showCostumeByAvatarId = useMemo(() => {
+    const map = new Map<number, number>();
+    for (const entry of livePayload?.data.playerInfo?.showAvatarInfoList ?? []) {
+      if (entry.costumeId) map.set(entry.avatarId, entry.costumeId);
+    }
+    return map;
+  }, [livePayload?.data.playerInfo?.showAvatarInfoList]);
+
   const liveBuilds = useMemo<ParsedCharacterBuild[]>(() => {
     const list = livePayload?.data.avatarInfoList ?? [];
-    return list.map((av) => parseAvatarBuild(av, effectiveStore, 'live'));
-  }, [livePayload, effectiveStore]);
+    return list.map((av) =>
+      parseAvatarBuild(
+        av,
+        effectiveStore,
+        'live',
+        undefined,
+        showCostumeByAvatarId.get(av.avatarId)
+      )
+    );
+  }, [livePayload, effectiveStore, showCostumeByAvatarId]);
 
   const liveAvatarIds = useMemo(
     () => new Set(liveBuilds.map((b) => b.avatarId)),
@@ -218,7 +258,8 @@ export function App() {
         entry.avatar,
         effectiveStore,
         liveAvatarIds.has(entry.avatar.avatarId) ? 'live' : 'archive',
-        entry.archivedAt
+        entry.archivedAt,
+        showCostumeByAvatarId.get(entry.avatar.avatarId)
       )
     );
     // Keep live characters first in live order, then archived-only sorted newest first
@@ -510,7 +551,9 @@ export function App() {
         liveCount={liveBuilds.length}
         archiveCount={archiveBuilds.length}
         theme={theme}
+        hideUid={hideUid}
         onToggleTheme={handleToggleTheme}
+        onToggleHideUid={handleToggleHideUid}
         onChangeViewMode={setViewMode}
         onRefresh={() => handleLookupUid(activeUid, true)}
         onSwitchUid={handleSwitchUid}
@@ -587,8 +630,10 @@ export function App() {
             Character Showcase is Empty or Hidden
           </h3>
           <p className="mx-auto mt-2 max-w-lg text-sm text-slate-400 light:text-slate-600">
-            Enka.Network returned player info for UID{' '}
-            <span className="font-mono text-slate-200 light:text-slate-800">{activeUid}</span>, but{' '}
+            Enka.Network returned player info for{' '}
+            <span className="font-mono text-slate-200 light:text-slate-800">
+              {hideUid ? 'this account' : `UID ${activeUid}`}
+            </span>, but{' '}
             <code className="text-slate-300 light:text-slate-800">avatarInfoList</code> is empty. Enable{' '}
             <strong>&lsquo;Show Character Details&rsquo;</strong> in your in-game profile showcase, add characters to your showcase, and log out or enter/exit your Serenitea Pot to sync.
           </p>
@@ -631,6 +676,7 @@ export function App() {
               playerInfo={livePayload.data.playerInfo}
               isLive={liveAvatarIds.has(selectedBuild.avatarId)}
               theme={theme}
+              hideUid={hideUid}
               highlightedProps={currentHighlights}
               splashPosition={currentSplashPosition}
               onChangeSplashPosition={handleChangeSplashPosition}
@@ -657,6 +703,8 @@ export function App() {
         uid={activeUid}
         playerInfo={livePayload.data.playerInfo}
         theme={theme}
+        hideUid={hideUid}
+        onToggleHideUid={handleToggleHideUid}
         getHighlightedProps={getHighlightedPropsForBuild}
         getSplashPosition={getSplashPositionForAvatar}
       />
