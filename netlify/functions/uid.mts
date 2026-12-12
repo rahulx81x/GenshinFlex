@@ -7,7 +7,7 @@ export default async function handler(_req: Request, context: Context): Promise<
   }
 
   const upstream = await fetch(`https://enka.network/api/uid/${uid}/`, {
-    headers: { 'User-Agent': 'GenshinFlex/1.0' },
+    headers: { 'User-Agent': 'Inteyvat/1.0' },
   });
 
   const body = await upstream.text();

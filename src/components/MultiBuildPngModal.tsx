@@ -28,6 +28,7 @@ import {
 } from '../utils/pngExport';
 import type { AppTheme } from '../utils/storage';
 import { EnkaImage } from './EnkaImage';
+import { HorizontalScrollStrip } from './HorizontalScrollStrip';
 import {
   type LandscapeBuildEntry,
   LandscapePngSheet,
@@ -168,8 +169,8 @@ export const MultiBuildPngModal: React.FC<MultiBuildPngModalProps> = ({
           width: canvasSize.width,
           height: canvasSize.height,
           pixelRatio: 1.5,
-          backgroundColor: pngTheme === 'light' ? '#f1f5f9' : '#090d16',
-          filename: hideUid ? `GenshinFlex_${names}.png` : `GenshinFlex_${names}_${uid}.png`,
+          backgroundColor: pngTheme === 'light' ? '#f3eee4' : '#0b0e18',
+          filename: hideUid ? `Inteyvat_${names}.png` : `Inteyvat_${names}_${uid}.png`,
         });
       } catch (err) {
         if (!cancelled) {
@@ -238,26 +239,26 @@ export const MultiBuildPngModal: React.FC<MultiBuildPngModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-3 backdrop-blur-sm sm:p-5 light:bg-slate-900/45"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-3 backdrop-blur-sm sm:p-5 light:bg-[#1f1c16]/45"
       onClick={() => {
         if (!exporting) onClose();
       }}
     >
       <div
-        className="flex max-h-[94vh] w-full max-w-6xl flex-col overflow-hidden rounded-3xl border border-white/15 bg-[#0e1422] shadow-[0_30px_100px_rgba(0,0,0,0.85)] light:border-slate-200 light:bg-white light:shadow-[0_25px_70px_rgba(15,23,42,0.18)]"
+        className="flex max-h-[94vh] w-full max-w-6xl flex-col overflow-hidden rounded-3xl border border-[#d3bc8e]/22 bg-[#121726] shadow-[0_30px_100px_rgba(0,0,0,0.85)] light:border-[#a6844a]/30 light:bg-[#fbf8f2] light:shadow-[0_25px_70px_rgba(68,52,24,0.18)]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Header */}
-        <div className="flex items-center justify-between gap-3 border-b border-white/10 px-5 py-4 light:border-slate-200">
+        <div className="flex items-center justify-between gap-3 border-b border-[#d3bc8e]/14 px-4 py-3 sm:px-5 sm:py-4 light:border-[#a6844a]/22">
           <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-sky-500/25 to-indigo-500/25 ring-1 ring-white/15 light:from-sky-500/15 light:to-indigo-500/15 light:ring-sky-500/25">
-              <ImageIcon className="h-4.5 w-4.5 text-sky-300 light:text-sky-600" />
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#e6d5b2]/25 to-[#caa96c]/20 ring-1 ring-[#d3bc8e]/30 light:from-[#b98c3b]/18 light:to-[#9a7128]/15 light:ring-[#a6844a]/35">
+              <ImageIcon className="h-4.5 w-4.5 text-[#e8d5ad] light:text-[#9a7128]" />
             </div>
             <div>
-              <h3 className="text-base font-bold text-white sm:text-lg light:text-slate-900">
+              <h3 className="text-base font-bold text-[#f3ece0] sm:text-lg light:text-[#2d3345]">
                 Landscape PNG Studio
               </h3>
-              <p className="text-xs text-slate-400 light:text-slate-500">
+              <p className="text-xs text-[#a8a095] light:text-[#6b6459]">
                 Select 1 to 4 character builds to combine into a compact landscape PNG.
               </p>
             </div>
@@ -267,7 +268,7 @@ export const MultiBuildPngModal: React.FC<MultiBuildPngModalProps> = ({
             type="button"
             disabled={exporting}
             onClick={onClose}
-            className="cursor-pointer rounded-xl border border-white/10 bg-white/5 p-2 text-slate-400 transition hover:bg-white/10 hover:text-white disabled:opacity-50 light:border-slate-200 light:bg-slate-100 light:text-slate-500 light:hover:bg-slate-200 light:hover:text-slate-900"
+            className="cursor-pointer rounded-xl border border-[#d3bc8e]/18 bg-[#d3bc8e]/8 p-2 text-[#a8a095] transition hover:bg-[#d3bc8e]/16 hover:text-[#f3ece0] disabled:opacity-50 light:border-[#a6844a]/25 light:bg-[#f3eee4] light:text-[#6b6459] light:hover:bg-[#e8e0cf] light:hover:text-[#2d3345]"
             aria-label="Close PNG Studio"
           >
             <X className="h-4 w-4" />
@@ -275,13 +276,13 @@ export const MultiBuildPngModal: React.FC<MultiBuildPngModalProps> = ({
         </div>
 
         {/* Scrollable Modal Body */}
-        <div className="sleek-scrollbar flex-1 space-y-4 overflow-y-auto p-5">
+        <div className="sleek-scrollbar flex-1 space-y-3.5 overflow-y-auto p-3.5 sm:space-y-4 sm:p-5">
           {/* Selected Slots (1 - 4) & Quick Actions */}
-          <div className="rounded-2xl border border-white/10 bg-[#090d16]/70 p-3.5 light:border-slate-200 light:bg-slate-50">
+          <div className="rounded-2xl border border-[#d3bc8e]/14 bg-[#0b0e18]/70 p-3 sm:p-3.5 light:border-[#a6844a]/22 light:bg-[#f3eee4]">
             <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <Users className="h-4 w-4 text-sky-400 light:text-sky-600" />
-                <span className="text-xs font-semibold tracking-wider text-slate-300 uppercase light:text-slate-700">
+                <Users className="h-4 w-4 text-[#e8d5ad] light:text-[#9a7128]" />
+                <span className="text-xs font-semibold tracking-wider text-[#ded5c4] uppercase light:text-[#3d362c]">
                   PNG Slots ({selectedEntries.length} / {MAX_BUILDS})
                 </span>
               </div>
@@ -290,17 +291,17 @@ export const MultiBuildPngModal: React.FC<MultiBuildPngModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setPngTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
-                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-1 text-xs text-slate-300 hover:bg-white/[0.06] light:border-slate-300 light:bg-white light:text-slate-700 light:hover:bg-slate-100"
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#d3bc8e]/18 bg-[#d3bc8e]/8 px-2.5 py-1 text-xs text-[#ded5c4] hover:bg-[#d3bc8e]/15 light:border-[#a6844a]/28 light:bg-[#fbf8f2] light:text-[#4c453a] light:hover:bg-[#ebe4d5]"
                   title="Toggle PNG card theme"
                 >
                   {pngTheme === 'dark' ? (
                     <>
-                      <Moon className="h-3 w-3 text-sky-300" />
+                      <Moon className="h-3 w-3 text-[#8ee7ff]" />
                       PNG: Dark
                     </>
                   ) : (
                     <>
-                      <Sun className="h-3 w-3 text-amber-500" />
+                      <Sun className="h-3 w-3 text-[#b87b22]" />
                       PNG: Light
                     </>
                   )}
@@ -312,31 +313,31 @@ export const MultiBuildPngModal: React.FC<MultiBuildPngModalProps> = ({
                     onClick={onToggleHideUid}
                     className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs transition ${
                       hideUid
-                        ? 'border-sky-400/40 bg-sky-500/15 text-sky-200 hover:bg-sky-500/25 light:border-sky-400 light:bg-sky-50 light:text-sky-700 light:hover:bg-sky-100'
-                        : 'border-white/10 bg-white/[0.03] text-slate-300 hover:bg-white/[0.06] light:border-slate-300 light:bg-white light:text-slate-700 light:hover:bg-slate-100'
+                        ? 'border-[#d3bc8e]/45 bg-[#d3bc8e]/18 text-[#f3e6cc] hover:bg-[#d3bc8e]/25 light:border-[#b98c3b]/45 light:bg-[#efe4cc] light:text-[#785414] light:hover:bg-[#e7d6b3]'
+                        : 'border-[#d3bc8e]/18 bg-[#d3bc8e]/8 text-[#ded5c4] hover:bg-[#d3bc8e]/15 light:border-[#a6844a]/28 light:bg-[#fbf8f2] light:text-[#4c453a] light:hover:bg-[#ebe4d5]'
                     }`}
                     title={hideUid ? 'Show UID' : 'Hide UID'}
                   >
                     {hideUid ? (
                       <>
-                        <EyeOff className="h-3 w-3 text-sky-300 light:text-sky-600" />
+                        <EyeOff className="h-3 w-3 text-[#e8d5ad] light:text-[#9a7128]" />
                         UID Hidden
                       </>
                     ) : (
                       <>
-                        <Eye className="h-3 w-3 text-slate-400 light:text-slate-500" />
+                        <Eye className="h-3 w-3 text-[#a8a095] light:text-[#7a7264]" />
                         Hide UID
                       </>
                     )}
                   </button>
                 )}
 
-                <label className="flex cursor-pointer items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-1 text-xs text-slate-300 hover:bg-white/[0.06] light:border-slate-300 light:bg-white light:text-slate-700 light:hover:bg-slate-100">
+                <label className="flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#d3bc8e]/18 bg-[#d3bc8e]/8 px-2.5 py-1 text-xs text-[#ded5c4] hover:bg-[#d3bc8e]/15 light:border-[#a6844a]/28 light:bg-[#fbf8f2] light:text-[#4c453a] light:hover:bg-[#ebe4d5]">
                   <input
                     type="checkbox"
                     checked={showPlayerInfo}
                     onChange={(e) => setShowPlayerInfo(e.target.checked)}
-                    className="h-3.5 w-3.5 rounded border-slate-600 bg-slate-900 text-sky-500 light:border-slate-300 light:bg-white"
+                    className="h-3.5 w-3.5 rounded border-[#d3bc8e]/30 bg-[#0b0e18] text-[#caa96c] light:border-[#a6844a]/40 light:bg-white"
                   />
                   {hideUid ? 'Show Profile' : 'Show UID & Profile'}
                 </label>
@@ -345,7 +346,7 @@ export const MultiBuildPngModal: React.FC<MultiBuildPngModalProps> = ({
                   <button
                     type="button"
                     onClick={handleSelectFirstFour}
-                    className="cursor-pointer rounded-lg border border-sky-400/30 bg-sky-500/10 px-2.5 py-1 text-xs font-medium text-sky-200 transition hover:bg-sky-500/20 light:border-sky-300 light:bg-sky-50 light:text-sky-700 light:hover:bg-sky-100"
+                    className="cursor-pointer rounded-lg border border-[#d3bc8e]/35 bg-[#d3bc8e]/15 px-2.5 py-1 text-xs font-medium text-[#f3e6cc] transition hover:bg-[#d3bc8e]/22 light:border-[#b98c3b]/40 light:bg-[#efe4cc] light:text-[#785414] light:hover:bg-[#e7d6b3]"
                   >
                     Fill Up to {Math.min(MAX_BUILDS, allBuilds.length)}
                   </button>
@@ -354,7 +355,7 @@ export const MultiBuildPngModal: React.FC<MultiBuildPngModalProps> = ({
                 <button
                   type="button"
                   onClick={handleResetToCurrent}
-                  className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 text-xs text-slate-300 hover:bg-white/10 light:border-slate-300 light:bg-white light:text-slate-700 light:hover:bg-slate-100"
+                  className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-[#d3bc8e]/18 bg-[#d3bc8e]/8 px-2.5 py-1 text-xs text-[#ded5c4] hover:bg-[#d3bc8e]/15 light:border-[#a6844a]/28 light:bg-[#fbf8f2] light:text-[#4c453a] light:hover:bg-[#ebe4d5]"
                 >
                   <RotateCcw className="h-3 w-3" />
                   Current Only
@@ -362,16 +363,16 @@ export const MultiBuildPngModal: React.FC<MultiBuildPngModalProps> = ({
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
               {Array.from({ length: MAX_BUILDS }).map((_, slotIdx) => {
                 const entry = selectedEntries[slotIdx];
                 if (!entry) {
                   return (
                     <div
                       key={`empty-slot-${slotIdx}`}
-                      className="flex h-[56px] items-center justify-center rounded-xl border border-dashed border-white/10 bg-white/[0.015] text-xs text-slate-500 light:border-slate-300 light:bg-white"
+                      className="flex h-[52px] items-center justify-center rounded-xl border border-dashed border-[#d3bc8e]/18 bg-[#d3bc8e]/[0.03] px-2 text-xs text-[#9c9487] sm:h-[56px] light:border-[#a6844a]/30 light:bg-[#fbf8f2] light:text-[#7a7264]"
                     >
-                      Slot {slotIdx + 1} · Pick below
+                      <span className="truncate">Slot {slotIdx + 1} · Pick below</span>
                     </div>
                   );
                 }
@@ -380,10 +381,10 @@ export const MultiBuildPngModal: React.FC<MultiBuildPngModalProps> = ({
                 return (
                   <div
                     key={entry.build.avatarId}
-                    className={`flex h-[56px] items-center justify-between gap-2 rounded-xl border ${elStyle.border} ${elStyle.bgSoft} px-2.5`}
+                    className={`flex h-[52px] items-center justify-between gap-2 rounded-xl border sm:h-[56px] ${elStyle.border} ${elStyle.bgSoft} px-2.5`}
                   >
-                    <div className="flex min-w-0 items-center gap-2">
-                      <div className="h-8 w-8 shrink-0 overflow-hidden rounded-full border border-white/20 bg-[#090d16] light:border-slate-300 light:bg-white">
+                    <div className="flex min-w-0 flex-1 items-center gap-2">
+                      <div className="h-8 w-8 shrink-0 overflow-hidden rounded-full border border-[#d3bc8e]/25 bg-[#0b0e18] light:border-[#a6844a]/30 light:bg-[#fbf8f2]">
                         <EnkaImage
                           icon={entry.build.sideIcon}
                           fallbackIcon={deriveAvatarFallbackIcon(entry.build.sideIcon)}
@@ -391,11 +392,11 @@ export const MultiBuildPngModal: React.FC<MultiBuildPngModalProps> = ({
                           className="h-full w-full scale-110 object-cover object-top"
                         />
                       </div>
-                      <div className="min-w-0">
-                        <div className="truncate text-xs font-bold text-white light:text-slate-900">
+                      <div className="min-w-0 flex-1">
+                        <div className="truncate text-xs font-bold text-[#f3ece0] light:text-[#2d3345]">
                           {entry.build.name}
                         </div>
-                        <div className="text-[10px] text-slate-300 tabular-nums light:text-slate-600">
+                        <div className="whitespace-nowrap text-[10px] text-[#ded5c4] tabular-nums light:text-[#5c5549]">
                           C{entry.build.constellation} · {entry.build.totalCritValue.toFixed(0)} CV
                         </div>
                       </div>
@@ -406,7 +407,7 @@ export const MultiBuildPngModal: React.FC<MultiBuildPngModalProps> = ({
                         type="button"
                         disabled={slotIdx === 0}
                         onClick={() => handleMoveSlot(slotIdx, -1)}
-                        className="cursor-pointer rounded p-1 text-slate-300 hover:bg-white/10 hover:text-white disabled:cursor-not-allowed disabled:opacity-30 light:text-slate-600 light:hover:bg-slate-200 light:hover:text-slate-900"
+                        className="cursor-pointer rounded p-1 text-[#ded5c4] hover:bg-[#d3bc8e]/15 hover:text-[#f3ece0] disabled:cursor-not-allowed disabled:opacity-30 light:text-[#5c5549] light:hover:bg-[#e5dccb] light:hover:text-[#2d3345]"
                         title="Move left"
                       >
                         <ArrowLeft className="h-3 w-3" />
@@ -415,7 +416,7 @@ export const MultiBuildPngModal: React.FC<MultiBuildPngModalProps> = ({
                         type="button"
                         disabled={slotIdx === selectedEntries.length - 1}
                         onClick={() => handleMoveSlot(slotIdx, 1)}
-                        className="cursor-pointer rounded p-1 text-slate-300 hover:bg-white/10 hover:text-white disabled:cursor-not-allowed disabled:opacity-30 light:text-slate-600 light:hover:bg-slate-200 light:hover:text-slate-900"
+                        className="cursor-pointer rounded p-1 text-[#ded5c4] hover:bg-[#d3bc8e]/15 hover:text-[#f3ece0] disabled:cursor-not-allowed disabled:opacity-30 light:text-[#5c5549] light:hover:bg-[#e5dccb] light:hover:text-[#2d3345]"
                         title="Move right"
                       >
                         <ArrowRight className="h-3 w-3" />
@@ -423,7 +424,7 @@ export const MultiBuildPngModal: React.FC<MultiBuildPngModalProps> = ({
                       <button
                         type="button"
                         onClick={() => handleToggleBuild(entry.build.avatarId)}
-                        className="cursor-pointer rounded p-1 text-rose-300 hover:bg-rose-500/20 hover:text-rose-200 light:text-rose-600 light:hover:bg-rose-100"
+                        className="cursor-pointer rounded p-1 text-rose-300 hover:bg-rose-500/20 hover:text-rose-200 light:text-rose-700 light:hover:bg-rose-100"
                         title="Remove from PNG"
                       >
                         <X className="h-3 w-3" />
@@ -437,18 +438,18 @@ export const MultiBuildPngModal: React.FC<MultiBuildPngModalProps> = ({
 
           {/* Character Picker Strip */}
           <div>
-            <div className="mb-2 flex items-center justify-between text-xs text-slate-400 light:text-slate-500">
+            <div className="mb-2 flex items-center justify-between text-xs text-[#a8a095] light:text-[#6b6459]">
               <span className="font-semibold tracking-wider uppercase">
                 Available Characters ({allBuilds.length})
               </span>
               {selectedIds.length >= MAX_BUILDS && (
-                <span className="text-amber-300 light:text-amber-700">
+                <span className="text-[#f3ca7a] light:text-[#8c540b]">
                   Maximum 4 characters selected — remove one to swap
                 </span>
               )}
             </div>
 
-            <div className="sleek-scrollbar flex items-center gap-2 overflow-x-auto pb-1">
+            <HorizontalScrollStrip itemCount={allBuilds.length} ariaLabel="Scroll characters">
               {allBuilds.map((char) => {
                 const slotIndex = selectedIds.indexOf(char.avatarId);
                 const isSelected = slotIndex !== -1;
@@ -466,20 +467,20 @@ export const MultiBuildPngModal: React.FC<MultiBuildPngModalProps> = ({
                       isSelected
                         ? `${elStyle.border} ${elStyle.bgSoft} ring-2 ${elStyle.ring}`
                         : isDisabled
-                          ? 'cursor-not-allowed border-white/5 bg-white/[0.015] opacity-40 light:border-slate-200 light:bg-slate-50'
-                          : 'border-white/10 bg-white/[0.03] hover:border-white/20 hover:bg-white/[0.06] light:border-slate-200 light:bg-slate-50 light:hover:border-slate-300 light:hover:bg-slate-100'
+                          ? 'cursor-not-allowed border-[#d3bc8e]/10 bg-[#d3bc8e]/[0.02] opacity-40 light:border-[#a6844a]/18 light:bg-[#f3eee4]'
+                          : 'border-[#d3bc8e]/14 bg-[#0b0e18]/55 hover:border-[#d3bc8e]/30 hover:bg-[#1a2236]/80 light:border-[#a6844a]/22 light:bg-[#f3eee4]/80 light:hover:border-[#a6844a]/40 light:hover:bg-[#ebe4d5]'
                     }`}
                   >
                     {isSelected && (
-                      <span className="absolute top-1.5 left-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-sky-500 text-[10px] font-bold text-white">
+                      <span className="absolute top-1.5 left-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-gradient-to-br from-[#e6d5b2] to-[#caa96c] text-[10px] font-bold text-[#231d12] light:from-[#b98c3b] light:to-[#9a7128] light:text-[#fffaf0]">
                         {slotIndex + 1}
                       </span>
                     )}
-                    <span className="absolute top-1.5 right-1.5 rounded border border-white/10 bg-[#080b12]/90 px-1 text-[9px] font-bold text-slate-300 light:border-slate-300 light:bg-white light:text-slate-700">
+                    <span className="absolute top-1.5 right-1.5 rounded border border-[#d3bc8e]/20 bg-[#0b0e18]/90 px-1 text-[9px] font-bold text-[#ded5c4] light:border-[#a6844a]/30 light:bg-[#fbf8f2] light:text-[#3d362c]">
                       C{char.constellation}
                     </span>
                     <div
-                      className={`h-10 w-10 overflow-hidden rounded-full border ${elStyle.border} bg-[#090d16] light:bg-white`}
+                      className={`h-10 w-10 overflow-hidden rounded-full border ${elStyle.border} bg-[#0b0e18] light:bg-[#fbf8f2]`}
                     >
                       <EnkaImage
                         icon={char.sideIcon}
@@ -488,14 +489,14 @@ export const MultiBuildPngModal: React.FC<MultiBuildPngModalProps> = ({
                         className="h-full w-full scale-110 object-cover object-top"
                       />
                     </div>
-                    <span className="mt-1 w-full truncate text-center text-[11px] font-semibold text-slate-200 light:text-slate-800">
+                    <span className="mt-1 w-full truncate text-center text-[11px] font-semibold text-[#ece5d8] light:text-[#2d3345]">
                       {char.name}
                     </span>
                     <span
                       className={`mt-0.5 rounded px-1 text-[9px] font-bold uppercase ${
                         isLive
-                          ? 'bg-emerald-500/20 text-emerald-300 light:bg-emerald-500/15 light:text-emerald-700'
-                          : 'bg-purple-500/20 text-purple-300 light:bg-purple-500/15 light:text-purple-700'
+                          ? 'bg-emerald-500/20 text-emerald-300 light:bg-emerald-600/15 light:text-emerald-800'
+                          : 'bg-[#a27bd6]/20 text-[#cfb3f5] light:bg-[#a27bd6]/15 light:text-[#5b3191]'
                       }`}
                     >
                       {isLive ? 'Live' : 'Arch'}
@@ -503,17 +504,17 @@ export const MultiBuildPngModal: React.FC<MultiBuildPngModalProps> = ({
                   </button>
                 );
               })}
-            </div>
+            </HorizontalScrollStrip>
           </div>
 
           {/* Live Scaled Landscape Preview */}
           <div className="space-y-2">
-            <div className="flex items-center justify-between text-xs text-slate-400 light:text-slate-500">
-              <span className="flex items-center gap-1.5 font-semibold tracking-wider uppercase">
-                <Sparkles className="h-3.5 w-3.5 text-sky-400 light:text-sky-600" />
+            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs text-[#a8a095] light:text-[#6b6459]">
+              <span className="flex items-center gap-1.5 whitespace-nowrap font-semibold tracking-wider uppercase">
+                <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#e8d5ad] light:text-[#9a7128]" />
                 Live Landscape Preview
               </span>
-              <span className="font-mono text-[11px] text-slate-400 light:text-slate-500">
+              <span className="whitespace-nowrap font-mono text-[11px] text-[#a8a095] light:text-[#6b6459]">
                 Output: {Math.round(canvasSize.width * 1.5)} × {Math.round(canvasSize.height * 1.5)} px
               </span>
             </div>
@@ -521,10 +522,10 @@ export const MultiBuildPngModal: React.FC<MultiBuildPngModalProps> = ({
             <div
               ref={previewWrapperRef}
               style={{ height: selectedEntries.length > 0 ? `${scaledHeight}px` : '220px' }}
-              className="relative w-full overflow-hidden rounded-2xl border border-white/15 bg-[#060911] light:border-slate-200 light:bg-slate-100"
+              className="relative w-full overflow-hidden rounded-2xl border border-[#d3bc8e]/20 bg-[#080b14] light:border-[#a6844a]/28 light:bg-[#efe9dc]"
             >
               {selectedEntries.length === 0 ? (
-                <div className="flex h-full items-center justify-center text-sm text-slate-400 light:text-slate-500">
+                <div className="flex h-full items-center justify-center text-sm text-[#a8a095] light:text-[#6b6459]">
                   Select at least 1 character build above to preview the landscape PNG.
                 </div>
               ) : (
@@ -559,18 +560,18 @@ export const MultiBuildPngModal: React.FC<MultiBuildPngModalProps> = ({
         </div>
 
         {/* Modal Footer */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 bg-[#0b101b] px-5 py-3.5 light:border-slate-200 light:bg-slate-50">
-          <div className="flex items-center gap-2 text-xs text-slate-400 light:text-slate-600">
-            <Check className="h-3.5 w-3.5 text-emerald-400 light:text-emerald-600" />
+        <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-[#d3bc8e]/14 bg-[#0b0e18] px-4 py-3 sm:gap-3 sm:px-5 sm:py-3.5 light:border-[#a6844a]/22 light:bg-[#f3eee4]">
+          <div className="flex items-center gap-2 text-xs text-[#a8a095] light:text-[#5c5549]">
+            <Check className="h-3.5 w-3.5 shrink-0 text-emerald-400 light:text-emerald-700" />
             Uses each character&apos;s customized RV% substat highlights.
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex w-full items-center gap-2.5 sm:w-auto">
             <button
               type="button"
               disabled={exporting}
               onClick={onClose}
-              className="cursor-pointer rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-xs font-medium text-slate-300 hover:bg-white/10 disabled:opacity-50 light:border-slate-300 light:bg-white light:text-slate-700 light:hover:bg-slate-100"
+              className="cursor-pointer whitespace-nowrap rounded-xl border border-[#d3bc8e]/20 bg-[#d3bc8e]/8 px-4 py-2 text-xs font-medium text-[#ded5c4] hover:bg-[#d3bc8e]/15 disabled:opacity-50 light:border-[#a6844a]/28 light:bg-[#fbf8f2] light:text-[#4c453a] light:hover:bg-[#ebe4d5]"
             >
               Close
             </button>
@@ -578,7 +579,7 @@ export const MultiBuildPngModal: React.FC<MultiBuildPngModalProps> = ({
               type="button"
               disabled={exporting || selectedEntries.length === 0}
               onClick={handleDownloadPng}
-              className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-500 px-5 py-2 text-xs font-semibold text-white shadow-[0_6px_20px_rgba(56,189,248,0.28)] transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex flex-1 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-gradient-to-r from-[#e6d5b2] to-[#caa96c] px-4 py-2 text-xs font-bold text-[#231d12] shadow-[0_6px_20px_rgba(211,188,142,0.22)] transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-50 sm:flex-initial sm:px-5 light:from-[#b98c3b] light:to-[#9a7128] light:text-[#fffaf0] light:shadow-[0_6px_18px_rgba(166,124,52,0.24)]"
             >
               {exporting ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -596,7 +597,8 @@ export const MultiBuildPngModal: React.FC<MultiBuildPngModalProps> = ({
       {/* Off-screen unscaled full-resolution DOM target (mounted only while rendering) */}
       {exporting && selectedEntries.length > 0 && (
         <div
-          className="pointer-events-none fixed top-0 left-[-10000px] z-[-1]"
+          style={{ width: `${canvasSize.width}px` }}
+          className="pointer-events-none fixed top-0 left-[-10000px] z-[-1] max-w-none"
           aria-hidden="true"
         >
           <LandscapePngSheet

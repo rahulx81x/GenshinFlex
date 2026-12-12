@@ -4,7 +4,8 @@ import { BuildCard } from './components/BuildCard';
 import { CharacterStrip } from './components/CharacterStrip';
 import { LandingHero } from './components/LandingHero';
 import { MultiBuildPngModal } from './components/MultiBuildPngModal';
-import { ProfileBanner, type ShowcaseViewMode } from './components/ProfileBanner';
+import { ProfileBanner, AppNavbar, type ShowcaseViewMode } from './components/ProfileBanner';
+import { SiteFooter } from './components/SiteFooter';
 import {
   mergeWithSampleFallback,
   SAMPLE_ENKA_RESPONSE,
@@ -539,26 +540,32 @@ export function App() {
   const isShowcaseEmpty = liveBuilds.length === 0;
 
   return (
-    <main className="mx-auto max-w-[1440px] px-3 py-4 sm:px-6 sm:py-6">
-      <ProfileBanner
+    <>
+      <AppNavbar
         uid={activeUid}
-        playerInfo={livePayload.data.playerInfo}
         fetchedAt={livePayload.fetchedAt}
         cooldownRemaining={cooldownRemaining}
         isRefreshing={isRefreshing}
         isSample={livePayload.isSample}
-        viewMode={viewMode}
-        liveCount={liveBuilds.length}
         archiveCount={archiveBuilds.length}
         theme={theme}
         hideUid={hideUid}
         onToggleTheme={handleToggleTheme}
         onToggleHideUid={handleToggleHideUid}
-        onChangeViewMode={setViewMode}
         onRefresh={() => handleLookupUid(activeUid, true)}
         onSwitchUid={handleSwitchUid}
         onClearAllCache={handleClearAllCache}
       />
+      <main className="mx-auto max-w-[1440px] px-2.5 pt-3 pb-8 sm:px-6 sm:pt-5">
+        <ProfileBanner
+          uid={activeUid}
+          playerInfo={livePayload.data.playerInfo}
+          viewMode={viewMode}
+          liveCount={liveBuilds.length}
+          archiveCount={archiveBuilds.length}
+          hideUid={hideUid}
+          onChangeViewMode={setViewMode}
+        />
 
       {/* Metadata sync warning if static store could not be loaded */}
       {storeSyncError && !livePayload.isSample && (
@@ -708,7 +715,10 @@ export function App() {
         getHighlightedProps={getHighlightedPropsForBuild}
         getSplashPosition={getSplashPositionForAvatar}
       />
-    </main>
+
+      <SiteFooter />
+      </main>
+    </>
   );
 }
 

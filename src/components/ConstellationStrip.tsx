@@ -71,11 +71,11 @@ export const ConstellationStrip: React.FC<ConstellationStripProps> = ({
           ? `C${c.level}: ${displayName} (${c.unlocked ? 'Unlocked' : 'Locked'}) — Click for details`
           : `C${c.level} (${c.unlocked ? 'Unlocked' : 'Locked'})${onSelect ? ' — Click for details' : ''}`;
         const slotClasses = `relative flex items-center justify-center rounded-full border backdrop-blur-sm transition ${sizing.slot} ${
-          onSelect ? 'cursor-pointer hover:scale-110 hover:border-sky-300' : ''
+          onSelect ? 'cursor-pointer hover:scale-110 hover:border-[#d3bc8e]' : ''
         } ${
           c.unlocked
-            ? 'border-sky-300/65 bg-[#0f172a]/90 shadow-[0_0_12px_rgba(56,189,248,0.28)] ring-1 ring-inset ring-white/15 light:border-sky-500 light:bg-slate-800 light:shadow-sm'
-            : 'border-white/10 bg-[#070a12]/70 opacity-40 light:border-slate-300/60 light:bg-slate-800/45'
+            ? 'border-[#58d5f7]/65 bg-[#10182b]/90 shadow-[0_0_12px_rgba(88,213,247,0.28)] ring-1 ring-inset ring-[#d3bc8e]/25 light:border-[#1889ad] light:bg-[#1b2840] light:shadow-sm'
+            : 'border-[#d3bc8e]/15 bg-[#0b0e18]/75 opacity-45 light:border-[#a6844a]/35 light:bg-[#2d3345]/55'
         }`;
 
         const inner = (
@@ -86,7 +86,7 @@ export const ConstellationStrip: React.FC<ConstellationStripProps> = ({
               fallbackText={`C${c.level}`}
               fallbackClassName={`rounded-full bg-transparent font-mono font-bold leading-none ${
                 size === 'xs' ? 'text-[8px]' : size === 'sm' ? 'text-[9px]' : 'text-[10px]'
-              } ${c.unlocked ? 'text-sky-100' : 'text-slate-400'}`}
+              } ${c.unlocked ? 'text-[#c9f3ff]' : 'text-[#a8a095]'}`}
               eager={eagerImages}
               className={`h-full w-full rounded-full object-contain ${
                 c.unlocked ? 'brightness-125 contrast-125 drop-shadow-[0_0_4px_rgba(255,255,255,0.35)]' : 'grayscale brightness-50'
@@ -94,7 +94,7 @@ export const ConstellationStrip: React.FC<ConstellationStripProps> = ({
             />
             {!c.unlocked && (
               <span
-                className={`absolute flex items-center justify-center rounded-full border border-white/15 bg-[#080b12] text-slate-300 light:border-slate-500 light:bg-slate-900 light:text-slate-200 ${sizing.lockBadge}`}
+                className={`absolute flex items-center justify-center rounded-full border border-[#d3bc8e]/25 bg-[#0b0e18] text-[#cbc3b4] light:border-[#a6844a]/40 light:bg-[#2d3345] light:text-[#f3eee4] ${sizing.lockBadge}`}
               >
                 <Lock className={sizing.lockIcon} />
               </span>

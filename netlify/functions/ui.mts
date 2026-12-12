@@ -14,7 +14,7 @@ export default async function handler(_req: Request, context: Context): Promise<
   for (const url of sources) {
     try {
       const upstream = await fetch(url, {
-        headers: { 'User-Agent': 'GenshinFlex/1.0' },
+        headers: { 'User-Agent': 'Inteyvat/1.0' },
       });
       if (!upstream.ok) continue;
 

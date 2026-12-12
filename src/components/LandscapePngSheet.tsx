@@ -18,6 +18,7 @@ import {
   ELEMENT_STYLES,
   getDefaultHighlightedSubstats,
   getPieceCvBadgeClass,
+  getRarityFrameClass,
   getTotalCvTier,
 } from '../utils/enkaParser';
 import { getLandscapeCanvasSize } from '../utils/pngExport';
@@ -79,12 +80,17 @@ export const LandscapePngSheet = React.forwardRef<HTMLDivElement, LandscapePngSh
     return (
       <div
         ref={ref}
-        style={{ width: `${width}px`, height: `${height}px` }}
+        style={{
+          width: `${width}px`,
+          height: `${height}px`,
+          WebkitTextSizeAdjust: '100%',
+          textSizeAdjust: '100%',
+        }}
         className={`${theme === 'light' ? 'light' : ''
-          } relative flex flex-col overflow-hidden bg-[#090d16] text-slate-100 select-none light:bg-slate-100 light:text-slate-900`}
+          } relative flex flex-col overflow-hidden bg-[#0b0e18] text-[#f3ece0] select-none light:bg-[#f3eee4] light:text-[#2d3345]`}
       >
         {/* Outer PNG Frame Border */}
-        <div className="pointer-events-none absolute inset-0 z-50 border-[3px] border-white/20 ring-1 ring-inset ring-white/10 light:border-slate-300 light:ring-slate-400/35" />
+        <div className="pointer-events-none absolute inset-0 z-50 border-[3px] border-[#d3bc8e]/28 ring-1 ring-inset ring-[#d3bc8e]/14 light:border-[#a6844a]/40 light:ring-[#a6844a]/22" />
         {/* Subtle Blurred Character Backdrop (10-20% blur for Single-Build Showcase) */}
         {count === 1 && clampedEntries[0] && (
           <div className="pointer-events-none absolute inset-0 overflow-hidden">
@@ -93,56 +99,58 @@ export const LandscapePngSheet = React.forwardRef<HTMLDivElement, LandscapePngSh
               fallbackIcon={deriveAvatarFallbackIcon(clampedEntries[0].build.sideIcon)}
               alt=""
               eager={eagerImages}
-              className="h-full w-full scale-110 object-cover object-center opacity-45 saturate-125 blur-[6px] light:opacity-35"
+              className="h-full w-full scale-110 object-cover object-center opacity-45 saturate-125 blur-[6px] light:opacity-30"
             />
-            <div className="absolute inset-0 bg-[#090d16]/58 light:bg-white/62" />
+            <div className="absolute inset-0 bg-[#0b0e18]/60 light:bg-[#f6f1e7]/70" />
           </div>
         )}
 
-        {/* Ambient Element Glows (radial-gradient without CSS blur filter for fast SVG/PNG rasterization) */}
-        <div
-          className="pointer-events-none absolute -top-28 -left-28 h-[560px] w-[560px] rounded-full opacity-75 light:opacity-55"
-          style={{ background: firstGlow }}
-        />
-        <div
-          className="pointer-events-none absolute -right-28 -bottom-28 h-[560px] w-[560px] rounded-full opacity-60 light:opacity-45"
-          style={{ background: lastGlow }}
-        />
+        {/* Ambient Element Glows (clipped inside inset-0 so decorative gradients never expand scrollWidth/scrollHeight) */}
+        <div className="pointer-events-none absolute inset-0 overflow-hidden">
+          <div
+            className="absolute -top-28 -left-28 h-[560px] w-[560px] rounded-full opacity-75 light:opacity-50"
+            style={{ background: firstGlow }}
+          />
+          <div
+            className="absolute -right-28 -bottom-28 h-[560px] w-[560px] rounded-full opacity-60 light:opacity-40"
+            style={{ background: lastGlow }}
+          />
+        </div>
 
         {/* Top Landscape Header Bar */}
-        <header className="relative z-10 flex h-[48px] shrink-0 items-center justify-between border-b border-white/10 bg-[#0d1322]/90 px-5 light:border-slate-200 light:bg-white/95">
+        <header className="relative z-10 flex h-[48px] shrink-0 items-center justify-between border-b border-[#d3bc8e]/16 bg-[#0e1320]/90 px-5 light:border-[#a6844a]/24 light:bg-[#fbf8f2]/95">
           <div className="flex items-center gap-3.5">
             <div className="flex items-center gap-2">
-              <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-sky-500/30 to-indigo-500/30 ring-1 ring-white/20 light:from-sky-500/15 light:to-indigo-500/15 light:ring-sky-500/30">
-                <Sparkles className="h-3.5 w-3.5 text-sky-300 light:text-sky-600" />
+              <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-[#e6d5b2]/25 to-[#caa96c]/20 ring-1 ring-[#d3bc8e]/30 light:from-[#b98c3b]/18 light:to-[#9a7128]/15 light:ring-[#a6844a]/35">
+                <Sparkles className="h-3.5 w-3.5 text-[#e8d5ad] light:text-[#9a7128]" />
               </div>
-              <span className="text-sm font-extrabold tracking-tight text-white light:text-slate-900">
-                Genshin Flex
+              <span className="text-sm font-extrabold tracking-tight text-[#f3ece0] light:text-[#2d3345]">
+                Inteyvat
               </span>
             </div>
 
             {showPlayerInfo && (
               <>
-                <span className="h-4 w-px bg-white/15 light:bg-slate-300" />
-                <div className="flex items-center gap-2.5 text-xs">
-                  <span className="font-bold text-white light:text-slate-900">
+                <span className="h-4 w-px bg-[#d3bc8e]/20 light:bg-[#a6844a]/28" />
+                <div className="flex items-center gap-2.5 text-xs whitespace-nowrap">
+                  <span className="font-bold text-[#f3ece0] light:text-[#2d3345]">
                     {playerInfo?.nickname ?? (hideUid ? 'Traveler' : `Traveler ${uid}`)}
                   </span>
                   {!hideUid && (
-                    <span className="rounded-md border border-white/10 bg-white/5 px-2 py-0.5 font-mono text-[11px] text-slate-300 light:border-slate-300 light:bg-slate-100 light:text-slate-700">
+                    <span className="whitespace-nowrap rounded-md border border-[#d3bc8e]/18 bg-[#d3bc8e]/8 px-2 py-0.5 font-mono text-[11px] text-[#ded5c4] light:border-[#a6844a]/25 light:bg-[#f3eee4] light:text-[#4c453a]">
                       UID {uid}
                     </span>
                   )}
                   {server && (
                     <span
-                      className={`rounded-md border px-2 py-0.5 text-[11px] font-semibold ${server.colorClass}`}
+                      className={`whitespace-nowrap rounded-md border px-2 py-0.5 text-[11px] font-semibold ${server.colorClass}`}
                     >
                       {server.label}
                     </span>
                   )}
                   {playerInfo?.level && (
-                    <span className="rounded-md border border-white/10 bg-white/[0.04] px-2 py-0.5 text-[11px] text-slate-300 tabular-nums light:border-slate-200 light:bg-slate-50 light:text-slate-600">
-                      AR <strong className="text-white light:text-slate-900">{playerInfo.level}</strong>
+                    <span className="whitespace-nowrap rounded-md border border-[#d3bc8e]/16 bg-[#d3bc8e]/6 px-2 py-0.5 text-[11px] text-[#ded5c4] tabular-nums light:border-[#a6844a]/22 light:bg-[#f3eee4] light:text-[#5c5549]">
+                      AR <strong className="text-[#f3ece0] light:text-[#2d3345]">{playerInfo.level}</strong>
                     </span>
                   )}
                 </div>
@@ -150,11 +158,11 @@ export const LandscapePngSheet = React.forwardRef<HTMLDivElement, LandscapePngSh
             )}
           </div>
 
-          <div className="flex items-center gap-2.5">
-            <span className="rounded-full border border-sky-400/30 bg-sky-500/15 px-3 py-0.5 text-[11px] font-semibold text-sky-200 light:border-sky-300 light:bg-sky-50 light:text-sky-700">
+          <div className="flex items-center gap-2.5 whitespace-nowrap">
+            <span className="whitespace-nowrap rounded-full border border-[#d3bc8e]/32 bg-[#d3bc8e]/12 px-3 py-0.5 text-[11px] font-semibold text-[#f3e6cc] light:border-[#a6844a]/35 light:bg-[#efe4cc] light:text-[#6e4c14]">
               {count === 1 ? 'Single Build Card' : `${count}-Character Showcase`}
             </span>
-            <span className="text-[11px] font-medium text-slate-500 light:text-slate-400">
+            <span className="whitespace-nowrap text-[11px] font-medium text-[#9c9487] light:text-[#7a7264]">
               Data via Enka.Network
             </span>
           </div>
@@ -181,16 +189,25 @@ export const LandscapePngSheet = React.forwardRef<HTMLDivElement, LandscapePngSh
             </div>
           )}
 
-          {count >= 3 && (
-            <div
-              className={`grid h-full gap-3.5 ${count === 3 ? 'grid-cols-3' : 'grid-cols-4'
-                }`}
-            >
+          {count === 3 && (
+            <div className="grid h-full grid-cols-3 gap-3.5">
               {clampedEntries.map((entry) => (
                 <ColumnBuildLandscapePanel
                   key={entry.build.avatarId}
                   entry={entry}
-                  isThreeCol={count === 3}
+                  isThreeCol
+                  eagerImages={eagerImages}
+                />
+              ))}
+            </div>
+          )}
+
+          {count >= 4 && (
+            <div className="grid h-full grid-cols-2 grid-rows-2 gap-3.5">
+              {clampedEntries.map((entry) => (
+                <QuadBuildLandscapePanel
+                  key={entry.build.avatarId}
+                  entry={entry}
                   eagerImages={eagerImages}
                 />
               ))}
@@ -221,7 +238,7 @@ function useResolvedBuildMetrics(entry: LandscapeBuildEntry) {
 }
 
 /* ============================================================================
- * 1-CHARACTER LANDSCAPE PANEL (1600 x 900 canvas)
+ * 1-CHARACTER LANDSCAPE PANEL (1120 x 760 canvas, ~3:2 / 4:3 ratio)
  * ========================================================================== */
 const SingleBuildLandscapePanel: React.FC<{
   entry: LandscapeBuildEntry;
@@ -231,9 +248,9 @@ const SingleBuildLandscapePanel: React.FC<{
     useResolvedBuildMetrics(entry);
 
   return (
-    <div className="grid h-full grid-cols-12 gap-3">
+    <div className="grid h-full grid-cols-[minmax(0,30fr)_minmax(0,30fr)_minmax(0,44fr)] gap-3">
       {/* LEFT: Full-Bleed Splash Art Fading Behind Character Meta & Talents */}
-      <div className="relative col-span-4 flex h-full flex-col justify-between overflow-hidden rounded-xl border border-white/12 bg-[#090d16] p-3.5 light:border-slate-200/90 light:bg-white">
+      <div className="relative flex h-full flex-col justify-between overflow-hidden rounded-xl border border-[#d3bc8e]/16 bg-[#0b0e18] p-3.5 light:border-[#a6844a]/25 light:bg-[#f3eee4]">
         <div
           className="pointer-events-none absolute inset-0"
           style={{ background: elStyle.glow }}
@@ -246,14 +263,14 @@ const SingleBuildLandscapePanel: React.FC<{
             alt={build.name}
             eager={eagerImages}
             style={getSplashImageStyle(entry.splashPosition)}
-            className="h-full w-full object-cover object-center drop-shadow-[0_12px_28px_rgba(0,0,0,0.85)] light:drop-shadow-[0_10px_20px_rgba(15,23,42,0.2)]"
+            className="h-full w-full object-cover object-center drop-shadow-[0_12px_28px_rgba(0,0,0,0.85)] light:drop-shadow-[0_10px_20px_rgba(68,52,24,0.2)]"
           />
         </div>
 
         {/* Gradient Fades Behind Top Meta & Bottom Talents */}
-        <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-36 bg-gradient-to-b from-[#090d16]/90 via-[#090d16]/45 to-transparent light:from-white/95 light:via-white/60" />
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-52 bg-gradient-to-t from-[#090d16]/95 via-[#090d16]/70 to-transparent light:from-white/95 light:via-white/80" />
-        <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-2/3 bg-gradient-to-r from-[#090d16]/35 via-transparent to-transparent light:from-white/40" />
+        <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-36 bg-gradient-to-b from-[#0b0e18]/90 via-[#0b0e18]/45 to-transparent light:from-[#f6f1e7]/95 light:via-[#f6f1e7]/60" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-52 bg-gradient-to-t from-[#0b0e18]/95 via-[#0b0e18]/72 to-transparent light:from-[#f6f1e7]/95 light:via-[#f6f1e7]/80" />
+        <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-2/3 bg-gradient-to-r from-[#0b0e18]/35 via-transparent to-transparent light:from-[#f6f1e7]/40" />
 
         <div className="relative z-20 flex items-start justify-between gap-2">
           <div className="min-w-0">
@@ -263,26 +280,26 @@ const SingleBuildLandscapePanel: React.FC<{
               >
                 {build.element}
               </span>
-              <span className="rounded-md border border-white/15 bg-[#090d16]/70 px-2 py-0.5 text-[11px] font-bold text-white tabular-nums light:border-slate-300/80 light:bg-white/85 light:text-slate-900">
+              <span className="rounded-md border border-[#d3bc8e]/22 bg-[#0b0e18]/75 px-2 py-0.5 text-[11px] font-bold text-[#f3ece0] tabular-nums light:border-[#a6844a]/30 light:bg-[#fbf8f2]/90 light:text-[#2d3345]">
                 C{build.constellation}
               </span>
               {build.source === 'archive' && (
-                <span className="rounded-md border border-purple-400/30 bg-purple-500/20 px-2 py-0.5 text-[10px] font-semibold text-purple-200 light:border-purple-300 light:bg-purple-50 light:text-purple-700">
+                <span className="rounded-md border border-[#a27bd6]/40 bg-[#a27bd6]/20 px-2 py-0.5 text-[10px] font-semibold text-[#dfcaf9] light:border-[#8e63c7]/40 light:bg-[#efe6fa] light:text-[#5b3191]">
                   Archived
                 </span>
               )}
             </div>
-            <h2 className="mt-2 text-2xl font-extrabold leading-tight text-white light:text-slate-900">
+            <h2 className="mt-2 text-2xl font-extrabold leading-tight text-[#f8f3e8] light:text-[#2d3345]">
               {build.name}
             </h2>
-            <p className="text-xs font-medium text-slate-300 tabular-nums light:text-slate-600">
+            <p className="text-xs font-medium text-[#ded5c4] tabular-nums light:text-[#5c5549]">
               Lv. {build.level} / {build.maxLevel}
             </p>
           </div>
 
           <div className="pointer-events-auto flex shrink-0 flex-col items-end gap-1.5">
-            <div className="flex items-center gap-1.5 rounded-lg border border-white/15 bg-[#090d16]/70 px-2.5 py-1 text-xs font-semibold text-amber-200 tabular-nums light:border-slate-300/80 light:bg-white/85 light:text-amber-700">
-              <Handshake className="h-3.5 w-3.5 text-amber-300 light:text-amber-600" />
+            <div className="flex items-center gap-1.5 rounded-lg border border-[#d3bc8e]/22 bg-[#0b0e18]/75 px-2.5 py-1 text-xs font-semibold text-[#f3e6cc] tabular-nums light:border-[#a6844a]/30 light:bg-[#fbf8f2]/90 light:text-[#785414]">
+              <Handshake className="h-3.5 w-3.5 text-[#e8d5ad] light:text-[#9a7128]" />
               {build.friendship}
             </div>
             <ConstellationStrip
@@ -306,21 +323,21 @@ const SingleBuildLandscapePanel: React.FC<{
       </div>
 
       {/* CENTER: Weapon, Final Attributes & Combat Talents */}
-      <div className="col-span-4 flex h-full min-h-0 flex-col gap-2">
+      <div className="flex h-full min-h-0 flex-col gap-2">
         {build.weapon && <WeaponCard build={build} eagerImages={eagerImages} compact />}
 
         {/* Final Attributes */}
-        <div className="flex min-h-0 flex-1 flex-col justify-between rounded-xl border border-white/12 bg-[#0d1322]/78 p-3 backdrop-blur-xl light:border-slate-200/90 light:bg-white/82">
-          <h3 className="mb-1 text-[10px] font-semibold tracking-wider text-slate-400 uppercase light:text-slate-500">
+        <div className="flex min-h-0 flex-1 flex-col justify-between rounded-xl border border-[#d3bc8e]/16 bg-[#111624]/80 p-3 backdrop-blur-xl light:border-[#a6844a]/25 light:bg-[#fbf8f2]/88">
+          <h3 className="mb-1 text-[10px] font-semibold tracking-wider text-[#a8a095] uppercase light:text-[#6b6459]">
             Final Attributes
           </h3>
-          <div className="flex flex-1 flex-col justify-between divide-y divide-white/[0.06] light:divide-slate-200/80">
+          <div className="flex flex-1 flex-col justify-between divide-y divide-[#d3bc8e]/10 light:divide-[#a6844a]/16">
             <StatListRow label="Max HP" value={Math.round(build.stats.maxHp).toLocaleString('en-US')} />
             <StatListRow label="ATK" value={Math.round(build.stats.atk).toLocaleString('en-US')} />
             <StatListRow label="DEF" value={Math.round(build.stats.def).toLocaleString('en-US')} />
             <StatListRow label="Elemental Mastery" value={Math.round(build.stats.em).toLocaleString('en-US')} />
-            <StatListRow label="CRIT Rate" value={`${build.stats.critRate.toFixed(1)}%`} accent="text-sky-300 light:text-sky-700" />
-            <StatListRow label="CRIT DMG" value={`${build.stats.critDmg.toFixed(1)}%`} accent="text-sky-300 light:text-sky-700" />
+            <StatListRow label="CRIT Rate" value={`${build.stats.critRate.toFixed(1)}%`} accent="text-[#8ee7ff] light:text-[#0c5d78]" />
+            <StatListRow label="CRIT DMG" value={`${build.stats.critDmg.toFixed(1)}%`} accent="text-[#8ee7ff] light:text-[#0c5d78]" />
             <StatListRow label="Energy Recharge" value={`${build.stats.er.toFixed(1)}%`} />
             <StatListRow
               label={build.stats.dmgBonusLabel}
@@ -337,8 +354,8 @@ const SingleBuildLandscapePanel: React.FC<{
         </div>
 
         {/* Combat Talents */}
-        <div className="flex flex-col justify-center rounded-xl border border-white/12 bg-[#0d1322]/78 p-3 backdrop-blur-xl light:border-slate-200/90 light:bg-white/82">
-          <div className="mb-1.5 text-[10px] font-semibold tracking-wider text-slate-400 uppercase light:text-slate-500">
+        <div className="flex flex-col justify-center rounded-xl border border-[#d3bc8e]/16 bg-[#111624]/80 p-3 backdrop-blur-xl light:border-[#a6844a]/25 light:bg-[#fbf8f2]/88">
+          <div className="mb-1.5 text-[10px] font-semibold tracking-wider text-[#a8a095] uppercase light:text-[#6b6459]">
             Combat Talents
           </div>
           <div className="grid grid-cols-1 gap-1.5">
@@ -360,7 +377,7 @@ const SingleBuildLandscapePanel: React.FC<{
       </div>
 
       {/* RIGHT: 5 Artifacts */}
-      <div className="col-span-4 flex h-full min-h-0 flex-col gap-2">
+      <div className="flex h-full min-h-0 flex-col gap-2">
         {build.artifacts.length === 0 ? (
           <EmptyArtifactsBox />
         ) : (
@@ -381,7 +398,7 @@ const SingleBuildLandscapePanel: React.FC<{
 };
 
 /* ============================================================================
- * 2-CHARACTER LANDSCAPE PANEL (1920 x 1080 canvas -> 2 halves)
+ * 2-CHARACTER LANDSCAPE PANEL (1320 x 960 canvas -> 2 vertical cards)
  * ========================================================================== */
 const DualBuildLandscapePanel: React.FC<{
   entry: LandscapeBuildEntry;
@@ -391,7 +408,7 @@ const DualBuildLandscapePanel: React.FC<{
     useResolvedBuildMetrics(entry);
 
   return (
-    <div className="relative grid h-full grid-cols-12 gap-3.5 overflow-hidden rounded-2xl border border-white/10 bg-[#090d16] p-3.5 light:border-slate-200 light:bg-slate-100">
+    <div className="relative flex h-full flex-col gap-2 overflow-hidden rounded-2xl border border-[#d3bc8e]/16 bg-[#0b0e18] p-3 light:border-[#a6844a]/25 light:bg-[#f3eee4]">
       {/* Per-Character Blurred Splash Background (10-20% blur) */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
         <EnkaImage
@@ -399,19 +416,21 @@ const DualBuildLandscapePanel: React.FC<{
           fallbackIcon={deriveAvatarFallbackIcon(build.sideIcon)}
           alt=""
           eager={eagerImages}
-          className="h-full w-full scale-110 object-cover object-center opacity-40 saturate-125 blur-[6px] light:opacity-32"
+          className="h-full w-full scale-110 object-cover object-center opacity-40 saturate-125 blur-[6px] light:opacity-28"
         />
-        <div className="absolute inset-0 bg-[#0b101d]/60 light:bg-white/64" />
+        <div className="absolute inset-0 bg-[#0b0e18]/62 light:bg-[#f6f1e7]/70" />
       </div>
 
-      <div
-        className="pointer-events-none absolute -top-20 -left-20 h-72 w-72 rounded-full opacity-45 light:opacity-30"
-        style={{ background: elStyle.glow }}
-      />
+      <div className="pointer-events-none absolute inset-0 overflow-hidden">
+        <div
+          className="absolute -top-20 -left-20 h-72 w-72 rounded-full opacity-45 light:opacity-30"
+          style={{ background: elStyle.glow }}
+        />
+      </div>
 
-      {/* Left Subcolumn: Full-Bleed Splash Hero + CV/RV + Weapon + Sets */}
-      <div className="relative z-10 col-span-5 flex h-full min-h-0 flex-col gap-2">
-        <div className="relative flex min-h-0 flex-1 flex-col justify-between overflow-hidden rounded-xl border border-white/10 bg-[#090d16] p-2.5 light:border-slate-200 light:bg-slate-50">
+      {/* Top Section: Splash Hero (left) + Weapon, Sets, Stats & Talents (right) */}
+      <div className="relative z-10 grid shrink-0 grid-cols-12 gap-2.5">
+        <div className="relative col-span-5 flex min-h-0 flex-col justify-between overflow-hidden rounded-xl border border-[#d3bc8e]/16 bg-[#0b0e18] p-2.5 light:border-[#a6844a]/25 light:bg-[#f3eee4]">
           <div
             className="pointer-events-none absolute inset-0"
             style={{ background: elStyle.glow }}
@@ -423,34 +442,34 @@ const DualBuildLandscapePanel: React.FC<{
               alt={build.name}
               eager={eagerImages}
               style={getSplashImageStyle(entry.splashPosition)}
-              className="h-full w-full object-cover object-center drop-shadow-[0_10px_24px_rgba(0,0,0,0.85)] light:drop-shadow-[0_8px_16px_rgba(15,23,42,0.2)]"
+              className="h-full w-full object-cover object-center drop-shadow-[0_10px_24px_rgba(0,0,0,0.85)] light:drop-shadow-[0_8px_16px_rgba(68,52,24,0.2)]"
             />
           </div>
-          <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-28 bg-gradient-to-b from-[#090d16]/90 via-[#090d16]/45 to-transparent light:from-white/95 light:via-white/60" />
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-24 bg-gradient-to-t from-[#090d16]/95 via-[#090d16]/65 to-transparent light:from-white/95 light:via-white/75" />
+          <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-28 bg-gradient-to-b from-[#0b0e18]/90 via-[#0b0e18]/45 to-transparent light:from-[#f6f1e7]/95 light:via-[#f6f1e7]/60" />
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-24 bg-gradient-to-t from-[#0b0e18]/95 via-[#0b0e18]/65 to-transparent light:from-[#f6f1e7]/95 light:via-[#f6f1e7]/75" />
 
           <div className="relative z-20 flex items-start justify-between gap-2">
             <div className="min-w-0">
               <div className="flex items-center gap-1.5">
                 <span
-                  className={`rounded border px-1.5 py-0.5 text-[10px] font-semibold ${elStyle.badge}`}
+                  className={`whitespace-nowrap rounded border px-1.5 py-0.5 text-[10px] font-semibold ${elStyle.badge}`}
                 >
                   {build.element}
                 </span>
-                <span className="rounded border border-white/15 bg-[#090d16]/70 px-1.5 py-0.5 text-[10px] font-bold text-white tabular-nums light:border-slate-300/80 light:bg-white/85 light:text-slate-900">
+                <span className="whitespace-nowrap rounded border border-[#d3bc8e]/22 bg-[#0b0e18]/75 px-1.5 py-0.5 text-[10px] font-bold text-[#f3ece0] tabular-nums light:border-[#a6844a]/30 light:bg-[#fbf8f2]/90 light:text-[#2d3345]">
                   C{build.constellation}
                 </span>
-                <span className="text-[11px] font-medium text-slate-300 tabular-nums light:text-slate-600">
+                <span className="whitespace-nowrap text-[11px] font-medium text-[#ded5c4] tabular-nums light:text-[#5c5549]">
                   Lv.{build.level}
                 </span>
               </div>
-              <h3 className="mt-1 text-xl font-extrabold leading-tight text-white light:text-slate-900">
+              <h3 className="mt-1 truncate text-lg font-extrabold leading-tight text-[#f8f3e8] light:text-[#2d3345]">
                 {build.name}
               </h3>
             </div>
             <div className="flex shrink-0 flex-col items-end gap-1">
-              <div className="flex items-center gap-1 rounded-md border border-white/15 bg-[#090d16]/70 px-2 py-0.5 text-[11px] font-semibold text-amber-200 tabular-nums light:border-slate-300/80 light:bg-white/85 light:text-amber-700">
-                <Handshake className="h-3 w-3 text-amber-300 light:text-amber-600" />
+              <div className="flex items-center gap-1 rounded-md border border-[#d3bc8e]/22 bg-[#0b0e18]/75 px-2 py-0.5 text-[11px] font-semibold text-[#f3e6cc] tabular-nums light:border-[#a6844a]/30 light:bg-[#fbf8f2]/90 light:text-[#785414]">
+                <Handshake className="h-3 w-3 text-[#e8d5ad] light:text-[#9a7128]" />
                 {build.friendship}
               </div>
               <ConstellationStrip
@@ -461,42 +480,222 @@ const DualBuildLandscapePanel: React.FC<{
             </div>
           </div>
 
-          <div className="relative z-20 space-y-1.5">
+          <div className="relative z-20 mt-3">
             <CvRvPair
               totalCritValue={build.totalCritValue}
               cvTier={cvTier}
               totalRv={totalRv}
               compact
             />
-            <SetBonusesCard build={build} compact />
+          </div>
+        </div>
+
+        <div className="col-span-7 flex min-w-0 flex-col gap-1.5">
+          {build.weapon && <WeaponCard build={build} eagerImages={eagerImages} compact />}
+          <SetBonusesCard build={build} compact />
+          <CompactStatsGrid build={build} elAccent={elStyle.text} dense />
+          <div className="grid grid-cols-1 gap-1">
+            {build.talents.map((talent, idx) => (
+              <TalentPill
+                key={talent.id}
+                talent={talent}
+                label={cleanTalentShortName(
+                  charDetails?.talents[idx]?.name ?? talent.name,
+                  TALENT_LABELS[idx] ?? `T${idx + 1}`
+                )}
+                talentType={TALENT_LABELS[idx] ?? `T${idx + 1}`}
+                fallbackIcon={charDetails?.talents[idx]?.icon}
+                eagerImages={eagerImages}
+                compact
+              />
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Bottom Section: Full-Width 5 Artifacts */}
+      <div className="relative z-10 flex min-h-0 flex-1 flex-col gap-1.5">
+        {build.artifacts.length === 0 ? (
+          <EmptyArtifactsBox />
+        ) : (
+          build.artifacts.map((art) => (
+            <ArtifactRowCard
+              key={`${art.slot}-${art.itemId}`}
+              artifact={art}
+              highlightedSet={highlightedSet}
+              eagerImages={eagerImages}
+              density="medium"
+              fillHeight
+            />
+          ))
+        )}
+      </div>
+    </div>
+  );
+};
+
+/* ============================================================================
+ * 4-CHARACTER LANDSCAPE 2x2 QUAD PANEL (1660 x 1160 canvas -> 4 quadrants)
+ * ========================================================================== */
+const QuadBuildLandscapePanel: React.FC<{
+  entry: LandscapeBuildEntry;
+  eagerImages: boolean;
+}> = ({ entry, eagerImages }) => {
+  const { build, highlightedSet, totalRv, elStyle, cvTier, charDetails } =
+    useResolvedBuildMetrics(entry);
+
+  return (
+    <div className="relative grid h-full grid-cols-12 gap-2.5 overflow-hidden rounded-2xl border border-[#d3bc8e]/16 bg-[#0b0e18] p-2.5 light:border-[#a6844a]/25 light:bg-[#f3eee4]">
+      {/* Per-Character Blurred Splash Background (10-20% blur) */}
+      <div className="pointer-events-none absolute inset-0 overflow-hidden">
+        <EnkaImage
+          icon={build.splashIcon}
+          fallbackIcon={deriveAvatarFallbackIcon(build.sideIcon)}
+          alt=""
+          eager={eagerImages}
+          className="h-full w-full scale-110 object-cover object-center opacity-40 saturate-125 blur-[6px] light:opacity-28"
+        />
+        <div className="absolute inset-0 bg-[#0b0e18]/62 light:bg-[#f6f1e7]/70" />
+      </div>
+
+      <div className="pointer-events-none absolute inset-0 overflow-hidden">
+        <div
+          className="absolute -top-20 -left-20 h-64 w-64 rounded-full opacity-45 light:opacity-30"
+          style={{ background: elStyle.glow }}
+        />
+      </div>
+
+      {/* Left Subcolumn: Full-Bleed Splash Hero + CV/RV + Sets + Weapon + Compact Talents */}
+      <div className="relative z-10 col-span-5 flex h-full min-h-0 flex-col gap-1.5">
+        <div className="relative flex min-h-0 flex-1 flex-col justify-between overflow-hidden rounded-xl border border-[#d3bc8e]/16 bg-[#0b0e18] p-2.5 light:border-[#a6844a]/25 light:bg-[#f3eee4]">
+          <div
+            className="pointer-events-none absolute inset-0"
+            style={{ background: elStyle.glow }}
+          />
+          <div className="pointer-events-none absolute inset-0 overflow-hidden">
+            <EnkaImage
+              icon={build.splashIcon}
+              fallbackIcon={deriveAvatarFallbackIcon(build.sideIcon)}
+              alt={build.name}
+              eager={eagerImages}
+              style={getSplashImageStyle(entry.splashPosition)}
+              className="h-full w-full object-cover object-center drop-shadow-[0_10px_24px_rgba(0,0,0,0.85)] light:drop-shadow-[0_8px_16px_rgba(68,52,24,0.2)]"
+            />
+          </div>
+          <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-24 bg-gradient-to-b from-[#0b0e18]/90 via-[#0b0e18]/45 to-transparent light:from-[#f6f1e7]/95 light:via-[#f6f1e7]/60" />
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-24 bg-gradient-to-t from-[#0b0e18]/95 via-[#0b0e18]/70 to-transparent light:from-[#f6f1e7]/95 light:via-[#f6f1e7]/80" />
+
+          <div className="relative z-20 flex items-start justify-between gap-2">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-1">
+                <h3 className="truncate text-base font-extrabold leading-tight text-[#f8f3e8] light:text-[#2d3345]">
+                  {build.name}
+                </h3>
+                <span
+                  className={`shrink-0 whitespace-nowrap rounded border px-1.5 py-0.5 text-[9px] font-bold ${elStyle.badge}`}
+                >
+                  {build.element}
+                </span>
+                <span className="shrink-0 whitespace-nowrap rounded border border-[#d3bc8e]/22 bg-[#0b0e18]/85 px-1.5 py-0.5 text-[9px] font-bold text-[#f3ece0] tabular-nums light:border-[#a6844a]/30 light:bg-[#fbf8f2]/92 light:text-[#2d3345]">
+                  C{build.constellation}
+                </span>
+              </div>
+              <p className="mt-0.5 text-[11px] font-medium text-[#ded5c4] tabular-nums light:text-[#5c5549]">
+                Lv.{build.level} / {build.maxLevel}
+              </p>
+            </div>
+            <div className="flex shrink-0 flex-col items-end gap-1">
+              <div className="flex items-center gap-1 rounded-md border border-[#d3bc8e]/22 bg-[#0b0e18]/75 px-1.5 py-0.5 text-[10px] font-semibold text-[#f3e6cc] tabular-nums light:border-[#a6844a]/30 light:bg-[#fbf8f2]/90 light:text-[#785414]">
+                <Handshake className="h-2.5 w-2.5 text-[#e8d5ad] light:text-[#9a7128]" />
+                {build.friendship}
+              </div>
+              <ConstellationStrip
+                constellations={build.constellations}
+                eagerImages={eagerImages}
+                size="xs"
+              />
+            </div>
+          </div>
+
+          <div className="relative z-20 space-y-1">
+            <CvRvPair
+              totalCritValue={build.totalCritValue}
+              cvTier={cvTier}
+              totalRv={totalRv}
+              compact
+            />
+            <div className="flex min-h-[24px] items-center gap-1 overflow-hidden">
+              {build.setBonuses.length === 0 ? (
+                <span className="rounded-lg border border-[#d3bc8e]/14 bg-[#0b0e18]/75 px-2 py-0.5 text-[10px] text-[#9c9487] light:border-[#a6844a]/22 light:bg-[#fbf8f2]/85 light:text-[#6b6459]">
+                  No active set bonus
+                </span>
+              ) : (
+                build.setBonuses.map((bonus) => (
+                  <span
+                    key={bonus.name}
+                    className="flex min-w-0 flex-1 items-center justify-between gap-1 rounded-lg border border-emerald-500/35 bg-emerald-950/60 px-2 py-0.5 text-[10px] font-semibold text-emerald-300 backdrop-blur-md light:border-emerald-400/50 light:bg-emerald-50/90 light:text-emerald-800"
+                  >
+                    <span className="truncate">{bonus.name}</span>
+                    <span className="shrink-0 whitespace-nowrap font-mono text-[9.5px] text-emerald-200 light:text-emerald-800">
+                      {bonus.activePieces}pc
+                    </span>
+                  </span>
+                ))
+              )}
+            </div>
           </div>
         </div>
 
         {build.weapon && <WeaponCard build={build} eagerImages={eagerImages} compact />}
 
-        <div className="grid grid-cols-1 gap-1">
+        {/* Compact 3 Generic Talents Row */}
+        <div className="grid grid-cols-3 gap-1">
           {build.talents.map((talent, idx) => (
-            <TalentPill
+            <div
               key={talent.id}
-              talent={talent}
-              label={cleanTalentShortName(
-                charDetails?.talents[idx]?.name ?? talent.name,
-                TALENT_LABELS[idx] ?? `T${idx + 1}`
-              )}
-              talentType={TALENT_LABELS[idx] ?? `T${idx + 1}`}
-              fallbackIcon={charDetails?.talents[idx]?.icon}
-              eagerImages={eagerImages}
-              compact
-            />
+              className="flex items-center gap-1 rounded-lg border border-[#d3bc8e]/14 bg-[#0b0e18]/75 px-1.5 py-1 backdrop-blur-2xl light:border-[#a6844a]/22 light:bg-[#fbf8f2]/88"
+            >
+              <div
+                className={`relative h-5 w-5 shrink-0 rounded-full border p-0.5 ${
+                  talent.isCrowned
+                    ? 'border-[#e2ad54]/80 bg-gradient-to-br from-[#d99b43]/35 via-[#e2ad54]/15 to-[#121726] shadow-[0_0_10px_rgba(226,173,84,0.5)] ring-1 ring-[#e2ad54]/40 light:border-[#c9872b] light:to-[#2d3345]'
+                    : talent.extraLevel > 0
+                      ? 'border-[#58d5f7]/70 bg-[#10182b] shadow-[0_0_10px_rgba(88,213,247,0.42)] ring-1 ring-[#58d5f7]/35 light:border-[#1889ad] light:bg-[#1b2840]'
+                      : 'border-[#d3bc8e]/20 bg-[#1a2033] light:border-[#a6844a]/30 light:bg-[#2d3345]'
+                }`}
+              >
+                <EnkaImage
+                  icon={talent.icon || charDetails?.talents[idx]?.icon || ''}
+                  alt={TALENT_LABELS[idx] ?? 'Talent'}
+                  eager={eagerImages}
+                  className="h-full w-full rounded-full object-contain"
+                  fallbackText={TALENT_LABELS[idx]?.slice(0, 1)}
+                  fallbackClassName="rounded-full bg-transparent text-[9px] font-bold text-[#f3ece0]"
+                />
+                {talent.isCrowned && (
+                  <Crown className="absolute -top-1 -right-1 h-2.5 w-2.5 fill-[#f3ca7a] text-[#e2ad54]" />
+                )}
+              </div>
+              <span className="truncate text-[9px] font-medium text-[#a8a095] light:text-[#6b6459]">
+                {TALENT_LABELS[idx] ?? `T${idx + 1}`}
+              </span>
+              <span
+                className={`ml-auto shrink-0 whitespace-nowrap font-mono text-xs font-bold tabular-nums ${
+                  talent.extraLevel > 0 ? 'text-[#8ee7ff] light:text-[#0c5d78]' : 'text-[#f3ece0] light:text-[#2d3345]'
+                }`}
+              >
+                {talent.totalLevel}
+              </span>
+            </div>
           ))}
         </div>
       </div>
 
       {/* Right Subcolumn: Compact Stats Grid + 5 Artifacts */}
-      <div className="relative z-10 col-span-7 flex h-full min-h-0 flex-col gap-2">
-        <CompactStatsGrid build={build} elAccent={elStyle.text} />
+      <div className="relative z-10 col-span-7 flex h-full min-h-0 flex-col gap-1.5">
+        <CompactStatsGrid build={build} elAccent={elStyle.text} dense />
 
-        <div className="flex min-h-0 flex-1 flex-col gap-1.5">
+        <div className="flex min-h-0 flex-1 flex-col gap-1">
           {build.artifacts.length === 0 ? (
             <EmptyArtifactsBox />
           ) : (
@@ -506,7 +705,7 @@ const DualBuildLandscapePanel: React.FC<{
                 artifact={art}
                 highlightedSet={highlightedSet}
                 eagerImages={eagerImages}
-                density="medium"
+                density="compact"
                 fillHeight
               />
             ))
@@ -529,7 +728,7 @@ const ColumnBuildLandscapePanel: React.FC<{
     useResolvedBuildMetrics(entry);
 
   return (
-    <div className="relative flex h-full flex-col gap-2 overflow-hidden rounded-2xl border border-white/10 bg-[#090d16] p-3 light:border-slate-200 light:bg-slate-100">
+    <div className="relative flex h-full flex-col gap-2 overflow-hidden rounded-2xl border border-[#d3bc8e]/16 bg-[#0b0e18] p-3 light:border-[#a6844a]/25 light:bg-[#f3eee4]">
       {/* Per-Character Blurred Splash Background (10-20% blur) */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
         <EnkaImage
@@ -537,20 +736,22 @@ const ColumnBuildLandscapePanel: React.FC<{
           fallbackIcon={deriveAvatarFallbackIcon(build.sideIcon)}
           alt=""
           eager={eagerImages}
-          className="h-full w-full scale-110 object-cover object-center opacity-40 saturate-125 blur-[6px] light:opacity-32"
+          className="h-full w-full scale-110 object-cover object-center opacity-40 saturate-125 blur-[6px] light:opacity-28"
         />
-        <div className="absolute inset-0 bg-[#0b101d]/60 light:bg-white/64" />
+        <div className="absolute inset-0 bg-[#0b0e18]/62 light:bg-[#f6f1e7]/70" />
       </div>
 
-      <div
-        className="pointer-events-none absolute -top-16 -left-16 h-56 w-56 rounded-full opacity-45 light:opacity-30"
-        style={{ background: elStyle.glow }}
-      />
+      <div className="pointer-events-none absolute inset-0 overflow-hidden">
+        <div
+          className="absolute -top-16 -left-16 h-56 w-56 rounded-full opacity-45 light:opacity-30"
+          style={{ background: elStyle.glow }}
+        />
+      </div>
 
       {/* Top Hero Row: Portrait + Name/Talents/Weapon */}
       <div className="relative z-10 flex gap-2.5">
         <div
-          className={`relative shrink-0 overflow-hidden rounded-xl border border-white/10 bg-[#090d16]/85 light:border-slate-200 light:bg-slate-100 ${isThreeCol ? 'h-[152px] w-[144px]' : 'h-[142px] w-[122px]'
+          className={`relative shrink-0 overflow-hidden rounded-xl border border-[#d3bc8e]/16 bg-[#0b0e18]/85 light:border-[#a6844a]/25 light:bg-[#f3eee4] ${isThreeCol ? 'h-[152px] w-[144px]' : 'h-[142px] w-[122px]'
             }`}
         >
           <div
@@ -565,13 +766,13 @@ const ColumnBuildLandscapePanel: React.FC<{
             style={getSplashImageStyle(entry.splashPosition)}
             className="relative z-10 h-full w-full object-cover object-center"
           />
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-10 bg-gradient-to-t from-[#090d16] to-transparent light:from-white/90" />
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-10 bg-gradient-to-t from-[#0b0e18] to-transparent light:from-[#f6f1e7]/92" />
           <div className="absolute inset-x-1.5 bottom-1.5 z-30 flex items-center justify-between text-[10px] font-semibold">
-            <span className="rounded bg-[#090d16]/85 px-1.5 py-0.5 text-slate-200 tabular-nums light:bg-white/90 light:text-slate-800">
+            <span className="rounded bg-[#0b0e18]/85 px-1.5 py-0.5 text-[#ece5d8] tabular-nums light:bg-[#fbf8f2]/92 light:text-[#2d3345]">
               Lv.{build.level}
             </span>
-            <span className="flex items-center gap-1 rounded bg-[#090d16]/85 px-1.5 py-0.5 text-amber-200 tabular-nums light:bg-white/90 light:text-amber-700">
-              <Handshake className="h-2.5 w-2.5 text-amber-300 light:text-amber-600" />
+            <span className="flex items-center gap-1 rounded bg-[#0b0e18]/85 px-1.5 py-0.5 text-[#f3e6cc] tabular-nums light:bg-[#fbf8f2]/92 light:text-[#785414]">
+              <Handshake className="h-2.5 w-2.5 text-[#e8d5ad] light:text-[#9a7128]" />
               {build.friendship}
             </span>
           </div>
@@ -581,7 +782,7 @@ const ColumnBuildLandscapePanel: React.FC<{
         <div className="flex min-w-0 flex-1 flex-col justify-between gap-1.5">
           <div className="flex flex-wrap items-center gap-1.5">
             <h3
-              className={`font-extrabold leading-tight text-white light:text-slate-900 ${isThreeCol ? 'text-lg' : 'text-base'
+              className={`font-extrabold leading-tight text-[#f8f3e8] light:text-[#2d3345] ${isThreeCol ? 'text-lg' : 'text-base'
                 }`}
             >
               {build.name}
@@ -591,11 +792,11 @@ const ColumnBuildLandscapePanel: React.FC<{
             >
               {build.element}
             </span>
-            <span className="shrink-0 rounded border border-white/15 bg-[#090d16]/85 px-1.5 py-0.5 text-[9px] font-bold text-white tabular-nums light:border-slate-300/80 light:bg-white/90 light:text-slate-900">
+            <span className="shrink-0 rounded border border-[#d3bc8e]/22 bg-[#0b0e18]/85 px-1.5 py-0.5 text-[9px] font-bold text-[#f3ece0] tabular-nums light:border-[#a6844a]/30 light:bg-[#fbf8f2]/92 light:text-[#2d3345]">
               C{build.constellation}
             </span>
             {build.source === 'archive' && (
-              <span className="shrink-0 rounded border border-purple-400/30 bg-purple-500/15 px-1.5 py-0.5 text-[9px] font-semibold text-purple-200 light:border-purple-300 light:bg-purple-50 light:text-purple-700">
+              <span className="shrink-0 rounded border border-[#a27bd6]/35 bg-[#a27bd6]/18 px-1.5 py-0.5 text-[9px] font-semibold text-[#dfcaf9] light:border-[#8e63c7]/40 light:bg-[#efe6fa] light:text-[#5b3191]">
                 Arch
               </span>
             )}
@@ -612,15 +813,15 @@ const ColumnBuildLandscapePanel: React.FC<{
             {build.talents.map((talent, idx) => (
               <div
                 key={talent.id}
-                className="flex items-center gap-1 rounded-lg border border-white/10 bg-[#090d16]/75 px-1.5 py-1 backdrop-blur-2xl light:border-slate-200 light:bg-white/80"
+                className="flex items-center gap-1 rounded-lg border border-[#d3bc8e]/14 bg-[#0b0e18]/75 px-1.5 py-1 backdrop-blur-2xl light:border-[#a6844a]/22 light:bg-[#fbf8f2]/88"
               >
                 <div
                   className={`relative h-5 w-5 shrink-0 rounded-full border p-0.5 ${
                     talent.isCrowned
-                      ? 'border-amber-400/75 bg-gradient-to-br from-amber-500/35 via-yellow-500/15 to-slate-900 shadow-[0_0_10px_rgba(251,191,36,0.5)] ring-1 ring-amber-300/40 light:border-amber-500 light:to-slate-900'
+                      ? 'border-[#e2ad54]/80 bg-gradient-to-br from-[#d99b43]/35 via-[#e2ad54]/15 to-[#121726] shadow-[0_0_10px_rgba(226,173,84,0.5)] ring-1 ring-[#e2ad54]/40 light:border-[#c9872b] light:to-[#2d3345]'
                       : talent.extraLevel > 0
-                        ? 'border-sky-400/70 bg-slate-900 shadow-[0_0_10px_rgba(56,189,248,0.45)] ring-1 ring-sky-400/40 light:border-sky-500 light:bg-slate-800'
-                        : 'border-white/15 bg-slate-900 light:border-slate-300 light:bg-slate-800'
+                        ? 'border-[#58d5f7]/70 bg-[#10182b] shadow-[0_0_10px_rgba(88,213,247,0.42)] ring-1 ring-[#58d5f7]/35 light:border-[#1889ad] light:bg-[#1b2840]'
+                        : 'border-[#d3bc8e]/20 bg-[#1a2033] light:border-[#a6844a]/30 light:bg-[#2d3345]'
                   }`}
                 >
                   <EnkaImage
@@ -629,18 +830,18 @@ const ColumnBuildLandscapePanel: React.FC<{
                     eager={eagerImages}
                     className="h-full w-full rounded-full object-contain"
                     fallbackText={TALENT_LABELS[idx]?.slice(0, 1)}
-                    fallbackClassName="rounded-full bg-transparent text-[9px] font-bold text-slate-200"
+                    fallbackClassName="rounded-full bg-transparent text-[9px] font-bold text-[#f3ece0]"
                   />
                   {talent.isCrowned && (
-                    <Crown className="absolute -top-1 -right-1 h-2.5 w-2.5 fill-amber-400 text-amber-300" />
+                    <Crown className="absolute -top-1 -right-1 h-2.5 w-2.5 fill-[#f3ca7a] text-[#e2ad54]" />
                   )}
                 </div>
-                <span className="truncate text-[9px] font-medium text-slate-400 light:text-slate-500">
+                <span className="truncate text-[9px] font-medium text-[#a8a095] light:text-[#6b6459]">
                   {TALENT_LABELS[idx] ?? `T${idx + 1}`}
                 </span>
                 <span
                   className={`ml-auto shrink-0 font-mono text-xs font-bold tabular-nums ${
-                    talent.extraLevel > 0 ? 'text-sky-300 light:text-sky-700' : 'text-white light:text-slate-900'
+                    talent.extraLevel > 0 ? 'text-[#8ee7ff] light:text-[#0c5d78]' : 'text-[#f3ece0] light:text-[#2d3345]'
                   }`}
                 >
                   {talent.totalLevel}
@@ -650,39 +851,42 @@ const ColumnBuildLandscapePanel: React.FC<{
           </div>
 
           {/* Weapon Mini Card */}
-          {build.weapon && (
-            <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-[#090d16]/75 p-1.5 backdrop-blur-2xl light:border-slate-200 light:bg-white/80">
-              <div className="relative h-10 w-10 shrink-0 rounded-lg border border-amber-400/30 bg-gradient-to-br from-amber-500/15 to-slate-900 p-0.5 light:border-amber-400/50 light:from-amber-100 light:to-slate-200">
-                <EnkaImage
-                  icon={build.weapon.icon}
-                  alt={build.weapon.name}
-                  eager={eagerImages}
-                  className="h-full w-full object-contain"
-                />
-                <span className="absolute -right-1 -bottom-1 rounded border border-amber-400/40 bg-[#090d16] px-1 py-0 font-mono text-[9px] font-bold text-amber-300 light:border-amber-500/50 light:bg-amber-50 light:text-amber-700">
-                  R{build.weapon.refinement}
-                </span>
-              </div>
-              <div className="min-w-0 flex-1">
-                <div className="truncate text-[11px] font-bold text-white light:text-slate-900">
-                  {build.weapon.name}
+          {build.weapon && (() => {
+            const wRarity = getRarityFrameClass(build.weapon.rarity);
+            return (
+              <div className="flex items-center gap-2 rounded-xl border border-[#d3bc8e]/14 bg-[#0b0e18]/75 p-1.5 backdrop-blur-2xl light:border-[#a6844a]/22 light:bg-[#fbf8f2]/88">
+                <div className={`relative h-10 w-10 shrink-0 rounded-lg border p-0.5 ${wRarity.frame}`}>
+                  <EnkaImage
+                    icon={build.weapon.icon}
+                    alt={build.weapon.name}
+                    eager={eagerImages}
+                    className="h-full w-full object-contain"
+                  />
+                  <span className={`absolute -right-1 -bottom-1 rounded border px-1 py-0 font-mono text-[9px] font-bold ${wRarity.badge}`}>
+                    R{build.weapon.refinement}
+                  </span>
                 </div>
-                <div className="flex items-center gap-1.5 text-[10px] text-slate-400 tabular-nums light:text-slate-500">
-                  <span>Lv.{build.weapon.level}</span>
-                  <span>·</span>
-                  <span>ATK {Math.round(build.weapon.baseAtk)}</span>
-                  {build.weapon.substatLabel && build.weapon.formattedSubstatValue && (
-                    <>
-                      <span>·</span>
-                      <span className="truncate text-sky-300 light:text-sky-700">
-                        {build.weapon.substatLabel} {build.weapon.formattedSubstatValue}
-                      </span>
-                    </>
-                  )}
+                <div className="min-w-0 flex-1">
+                  <div className="truncate text-[11px] font-bold text-[#f3ece0] light:text-[#2d3345]">
+                    {build.weapon.name}
+                  </div>
+                  <div className="flex items-center gap-1.5 text-[10px] text-[#a8a095] tabular-nums light:text-[#6b6459]">
+                    <span>Lv.{build.weapon.level}</span>
+                    <span>·</span>
+                    <span>ATK {Math.round(build.weapon.baseAtk)}</span>
+                    {build.weapon.substatLabel && build.weapon.formattedSubstatValue && (
+                      <>
+                        <span>·</span>
+                        <span className="truncate text-[#8ee7ff] light:text-[#0c5d78]">
+                          {build.weapon.substatLabel} {build.weapon.formattedSubstatValue}
+                        </span>
+                      </>
+                    )}
+                  </div>
                 </div>
               </div>
-            </div>
-          )}
+            );
+          })()}
         </div>
       </div>
 
@@ -698,12 +902,12 @@ const ColumnBuildLandscapePanel: React.FC<{
                 {build.totalCritValue.toFixed(1)}
               </div>
             </div>
-            <span className="rounded bg-black/25 px-1.5 py-0.5 text-[9px] font-bold uppercase light:bg-white/70">
+            <span className="rounded bg-black/25 px-1.5 py-0.5 text-[9px] font-bold uppercase light:bg-[#fbf8f2]/80">
               {cvTier.label}
             </span>
           </div>
 
-          <div className="flex items-center justify-between rounded-xl border border-emerald-400/30 bg-emerald-500/15 px-2.5 py-1.5 text-emerald-200 backdrop-blur-2xl light:border-emerald-300 light:bg-emerald-50/85 light:text-emerald-800">
+          <div className="flex items-center justify-between rounded-xl border border-emerald-400/30 bg-emerald-500/15 px-2.5 py-1.5 text-emerald-200 backdrop-blur-2xl light:border-emerald-400/50 light:bg-emerald-50/90 light:text-emerald-800">
             <div>
               <div className="text-[9px] font-semibold tracking-wider uppercase opacity-80">
                 Selected RV
@@ -712,24 +916,24 @@ const ColumnBuildLandscapePanel: React.FC<{
                 {totalRv}%
               </div>
             </div>
-            <Sparkles className="h-3.5 w-3.5 text-emerald-300 light:text-emerald-600" />
+            <Sparkles className="h-3.5 w-3.5 text-emerald-300 light:text-emerald-700" />
           </div>
         </div>
 
         {/* Set Bonuses Inline */}
         <div className="flex min-h-[26px] items-center gap-1.5 overflow-hidden">
           {build.setBonuses.length === 0 ? (
-            <span className="rounded-lg border border-white/10 bg-white/[0.03] px-2 py-1 text-[10px] text-slate-500 light:border-slate-200 light:bg-slate-50">
+            <span className="rounded-lg border border-[#d3bc8e]/14 bg-[#d3bc8e]/[0.04] px-2 py-1 text-[10px] text-[#9c9487] light:border-[#a6844a]/22 light:bg-[#fbf8f2]">
               No active 2pc/4pc set bonus
             </span>
           ) : (
             build.setBonuses.map((bonus) => (
               <span
                 key={bonus.name}
-                className="flex min-w-0 flex-1 items-center justify-between gap-1 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2 py-1 text-[10px] font-semibold text-emerald-300 light:border-emerald-300 light:bg-emerald-50 light:text-emerald-800"
+                className="flex min-w-0 flex-1 items-center justify-between gap-1 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2 py-1 text-[10px] font-semibold text-emerald-300 light:border-emerald-400/50 light:bg-emerald-50/90 light:text-emerald-800"
               >
                 <span className="truncate">{bonus.name}</span>
-                <span className="shrink-0 font-mono text-[10px] text-emerald-200 light:text-emerald-700">
+                <span className="shrink-0 font-mono text-[10px] text-emerald-200 light:text-emerald-800">
                   {bonus.activePieces}pc
                 </span>
               </span>
@@ -779,7 +983,7 @@ const TalentPill: React.FC<{
   const displayAlt = label ?? talentType;
   return (
     <div
-      className={`flex items-center rounded-xl border border-white/10 bg-[#090d16]/80 backdrop-blur-2xl light:border-slate-200/90 light:bg-white/85 ${compact ? 'gap-2 px-2 py-1' : 'gap-2.5 px-2.5 py-1.5'
+      className={`flex items-center rounded-xl border border-[#d3bc8e]/14 bg-[#0b0e18]/80 backdrop-blur-2xl light:border-[#a6844a]/22 light:bg-[#fbf8f2]/90 ${compact ? 'gap-2 px-2 py-1' : 'gap-2.5 px-2.5 py-1.5'
         }`}
     >
       <div
@@ -787,8 +991,8 @@ const TalentPill: React.FC<{
           compact ? 'h-6 w-6' : 'h-7 w-7'
         } ${
           talent.isCrowned
-            ? 'border-amber-400/75 bg-gradient-to-br from-amber-500/30 via-yellow-500/15 to-slate-900 shadow-[0_0_14px_rgba(251,191,36,0.5)] ring-1 ring-amber-300/40 light:border-amber-500 light:from-amber-400/35 light:via-amber-500/20 light:to-slate-900 light:shadow-[0_0_12px_rgba(245,158,11,0.45)]'
-            : 'border-white/15 bg-slate-900 light:border-slate-300 light:bg-slate-800'
+            ? 'border-[#e2ad54]/80 bg-gradient-to-br from-[#d99b43]/35 via-[#e2ad54]/15 to-[#121726] shadow-[0_0_14px_rgba(226,173,84,0.5)] ring-1 ring-[#e2ad54]/40 light:border-[#c9872b] light:from-[#f3d59b] light:via-[#e8c36e] light:to-[#2d3345] light:shadow-[0_0_12px_rgba(201,135,43,0.4)]'
+            : 'border-[#d3bc8e]/22 bg-[#1a2033] light:border-[#a6844a]/35 light:bg-[#2d3345]'
         }`}
       >
         <EnkaImage
@@ -797,12 +1001,12 @@ const TalentPill: React.FC<{
           eager={eagerImages}
           className="h-full w-full rounded-full object-contain"
           fallbackText={displayAlt.slice(0, 1)}
-          fallbackClassName="rounded-full bg-transparent text-[10px] font-bold text-slate-200"
+          fallbackClassName="rounded-full bg-transparent text-[10px] font-bold text-[#f3ece0]"
         />
       </div>
       <div className="min-w-0 flex-1">
         <div
-          className={`truncate font-semibold leading-tight text-white light:text-slate-900 ${
+          className={`truncate font-semibold leading-tight text-[#f3ece0] light:text-[#2d3345] ${
             compact ? 'text-[10px]' : 'text-[11px]'
           }`}
         >
@@ -810,7 +1014,7 @@ const TalentPill: React.FC<{
         </div>
         {label && (
           <div
-            className={`mt-0.5 truncate font-medium leading-tight text-slate-400 light:text-slate-500 ${
+            className={`mt-0.5 truncate font-medium leading-tight text-[#a8a095] light:text-[#6b6459] ${
               compact ? 'text-[9px]' : 'text-[10px]'
             }`}
           >
@@ -821,20 +1025,20 @@ const TalentPill: React.FC<{
     <div className="flex shrink-0 items-center gap-1">
       {talent.isCrowned && (
         <Crown
-          className={`shrink-0 fill-amber-400 text-amber-300 drop-shadow light:fill-amber-500 light:text-amber-600 ${
+          className={`shrink-0 fill-[#f3ca7a] text-[#e2ad54] drop-shadow light:fill-[#d99b43] light:text-[#b87b22] ${
             compact ? 'h-3.5 w-3.5' : 'h-4 w-4'
           }`}
         />
       )}
       <div
-        className={`rounded-md border font-mono font-extrabold tabular-nums ${
+        className={`shrink-0 whitespace-nowrap rounded-md border font-mono font-extrabold tabular-nums ${
           compact ? 'px-1.5 py-0.5 text-[10px]' : 'px-2 py-0.5 text-xs'
         } ${
           talent.extraLevel > 0
-            ? 'border-sky-400/65 bg-sky-500/15 text-sky-200 shadow-[0_0_12px_rgba(56,189,248,0.45)] ring-1 ring-sky-400/40 light:border-sky-500 light:bg-sky-50 light:text-sky-700 light:shadow-[0_0_10px_rgba(14,165,233,0.3)] light:ring-sky-400/35'
+            ? 'border-[#58d5f7]/65 bg-[#58d5f7]/15 text-[#8ee7ff] shadow-[0_0_12px_rgba(88,213,247,0.42)] ring-1 ring-[#58d5f7]/35 light:border-[#1889ad] light:bg-[#e0f6fc] light:text-[#0c5d78] light:shadow-[0_0_10px_rgba(24,137,173,0.28)] light:ring-[#1889ad]/30'
             : talent.isCrowned
-              ? 'border-amber-400/35 bg-amber-500/15 text-amber-200 light:border-amber-300 light:bg-amber-50 light:text-amber-800'
-              : 'border-white/10 bg-white/[0.04] text-white light:border-slate-200 light:bg-slate-100 light:text-slate-900'
+              ? 'border-[#e2ad54]/45 bg-[#d99b43]/18 text-[#f3ca7a] light:border-[#c9872b]/45 light:bg-[#f3d59b]/50 light:text-[#7d4e0d]'
+              : 'border-[#d3bc8e]/16 bg-[#d3bc8e]/8 text-[#f3ece0] light:border-[#a6844a]/22 light:bg-[#f3eee4] light:text-[#2d3345]'
         }`}
       >
         Lvl. {talent.totalLevel}
@@ -850,43 +1054,43 @@ const CvRvPair: React.FC<{
   totalRv: number;
   compact?: boolean;
 }> = ({ totalCritValue, cvTier, totalRv, compact = false }) => (
-  <div className="grid grid-cols-2 gap-2">
+  <div className={`grid grid-cols-2 ${compact ? 'gap-1.5' : 'gap-2'}`}>
     <div
-      className={`flex items-center justify-between rounded-xl border backdrop-blur-xl ${cvTier.badgeClass} ${compact ? 'px-3 py-2' : 'px-3.5 py-2.5'
+      className={`flex items-center justify-between rounded-xl border backdrop-blur-xl ${cvTier.badgeClass} ${compact ? 'px-2.5 py-1.5' : 'px-3.5 py-2.5'
         }`}
     >
-      <div>
-        <div className="text-[10px] font-semibold tracking-wider uppercase opacity-80">
+      <div className="min-w-0">
+        <div className="whitespace-nowrap text-[9.5px] font-semibold tracking-wider uppercase opacity-80">
           Artifact CV
         </div>
         <div
-          className={`font-mono font-extrabold leading-tight tabular-nums ${compact ? 'text-lg' : 'text-xl'
+          className={`font-mono font-extrabold leading-tight tabular-nums ${compact ? 'text-base' : 'text-xl'
             }`}
         >
           {totalCritValue.toFixed(1)}
         </div>
       </div>
-      <span className="rounded bg-black/25 px-1.5 py-0.5 text-[9px] font-bold uppercase light:bg-white/70">
+      <span className="shrink-0 whitespace-nowrap rounded bg-black/25 px-1.5 py-0.5 text-[9px] font-bold uppercase light:bg-[#fbf8f2]/80">
         {cvTier.label}
       </span>
     </div>
 
     <div
-      className={`flex items-center justify-between rounded-xl border border-emerald-400/30 bg-emerald-500/15 text-emerald-200 backdrop-blur-xl light:border-emerald-300 light:bg-emerald-50/85 light:text-emerald-800 ${compact ? 'px-3 py-2' : 'px-3.5 py-2.5'
+      className={`flex items-center justify-between rounded-xl border border-emerald-400/30 bg-emerald-500/15 text-emerald-200 backdrop-blur-xl light:border-emerald-400/50 light:bg-emerald-50/90 light:text-emerald-800 ${compact ? 'px-2.5 py-1.5' : 'px-3.5 py-2.5'
         }`}
     >
-      <div>
-        <div className="text-[10px] font-semibold tracking-wider uppercase opacity-80">
+      <div className="min-w-0">
+        <div className="whitespace-nowrap text-[9.5px] font-semibold tracking-wider uppercase opacity-80">
           Selected RV
         </div>
         <div
-          className={`font-mono font-extrabold leading-tight tabular-nums ${compact ? 'text-lg' : 'text-xl'
+          className={`font-mono font-extrabold leading-tight tabular-nums ${compact ? 'text-base' : 'text-xl'
             }`}
         >
           {totalRv}%
         </div>
       </div>
-      <Sparkles className="h-4 w-4 text-emerald-300 light:text-emerald-600" />
+      <Sparkles className="h-3.5 w-3.5 shrink-0 text-emerald-300 light:text-emerald-700" />
     </div>
   </div>
 );
@@ -897,14 +1101,15 @@ const WeaponCard: React.FC<{
   compact?: boolean;
 }> = ({ build, eagerImages, compact = false }) => {
   if (!build.weapon) return null;
+  const weaponRarity = getRarityFrameClass(build.weapon.rarity);
   return (
     <div
-      className={`flex flex-col justify-center rounded-xl border border-white/12 bg-[#0d1322]/78 backdrop-blur-xl light:border-slate-200/90 light:bg-white/82 ${compact ? 'p-3' : 'p-3.5'
+      className={`flex flex-col justify-center rounded-xl border border-[#d3bc8e]/16 bg-[#111624]/80 backdrop-blur-xl light:border-[#a6844a]/25 light:bg-[#fbf8f2]/88 ${compact ? 'p-3' : 'p-3.5'
         }`}
     >
       <div className="flex items-center gap-3">
         <div
-          className={`relative shrink-0 rounded-xl border border-amber-400/30 bg-gradient-to-br from-amber-500/15 to-slate-900 p-1.5 light:border-amber-400/50 light:from-amber-100 light:to-slate-200 ${compact ? 'h-12 w-12' : 'h-14 w-14'
+          className={`relative shrink-0 rounded-xl border p-1.5 ${weaponRarity.frame} ${compact ? 'h-12 w-12' : 'h-14 w-14'
             }`}
         >
           <EnkaImage
@@ -913,23 +1118,23 @@ const WeaponCard: React.FC<{
             eager={eagerImages}
             className="h-full w-full object-contain"
           />
-          <span className="absolute -right-1.5 -bottom-1.5 rounded-md border border-amber-400/40 bg-[#090d16] px-1.5 py-0.5 font-mono text-[10px] font-bold text-amber-300 light:border-amber-500/50 light:bg-amber-50 light:text-amber-700">
+          <span className={`absolute -right-1.5 -bottom-1.5 rounded-md border px-1.5 py-0.5 font-mono text-[10px] font-bold ${weaponRarity.badge}`}>
             R{build.weapon.refinement}
           </span>
         </div>
         <div className="min-w-0 flex-1">
-          <div className="truncate text-sm font-bold text-white light:text-slate-900">
+          <div className="truncate text-sm font-bold text-[#f3ece0] light:text-[#2d3345]">
             {build.weapon.name}
           </div>
-          <div className="text-[11px] text-slate-400 tabular-nums light:text-slate-500">
+          <div className="text-[11px] text-[#a8a095] tabular-nums light:text-[#6b6459]">
             Lv. {build.weapon.level}/{build.weapon.maxLevel} · {'★'.repeat(build.weapon.rarity)}
           </div>
           <div className="mt-1.5 flex flex-wrap gap-1.5">
-            <span className="rounded-md border border-white/10 bg-white/5 px-2 py-0.5 font-mono text-[11px] text-slate-200 tabular-nums light:border-slate-200 light:bg-slate-50 light:text-slate-700">
+            <span className="whitespace-nowrap rounded-md border border-[#d3bc8e]/16 bg-[#d3bc8e]/8 px-2 py-0.5 font-mono text-[11px] text-[#ece5d8] tabular-nums light:border-[#a6844a]/22 light:bg-[#f3eee4] light:text-[#3d362c]">
               Base ATK {Math.round(build.weapon.baseAtk)}
             </span>
             {build.weapon.substatLabel && build.weapon.formattedSubstatValue && (
-              <span className="rounded-md border border-sky-400/25 bg-sky-500/10 px-2 py-0.5 font-mono text-[11px] text-sky-200 tabular-nums light:border-sky-300 light:bg-sky-50 light:text-sky-700">
+              <span className="whitespace-nowrap rounded-md border border-[#58d5f7]/30 bg-[#58d5f7]/10 px-2 py-0.5 font-mono text-[11px] text-[#8ee7ff] tabular-nums light:border-[#1889ad]/35 light:bg-[#e4f5fb] light:text-[#0c5d78]">
                 {build.weapon.substatLabel} {build.weapon.formattedSubstatValue}
               </span>
             )}
@@ -945,26 +1150,26 @@ const SetBonusesCard: React.FC<{
   compact?: boolean;
 }> = ({ build, compact = false }) => (
   <div
-    className={`rounded-xl border border-white/12 bg-[#0d1322]/78 backdrop-blur-xl light:border-slate-200/90 light:bg-white/82 ${compact ? 'p-2.5' : 'p-3'
+    className={`rounded-xl border border-[#d3bc8e]/16 bg-[#111624]/80 backdrop-blur-xl light:border-[#a6844a]/25 light:bg-[#fbf8f2]/88 ${compact ? 'p-2.5' : 'p-3'
       }`}
   >
-    <h3 className="mb-1.5 text-[11px] font-semibold tracking-wider text-slate-400 uppercase light:text-slate-500">
+    <h3 className="mb-1.5 text-[11px] font-semibold tracking-wider text-[#a8a095] uppercase light:text-[#6b6459]">
       Active Set Bonuses
     </h3>
     {build.setBonuses.length === 0 ? (
-      <p className="text-xs text-slate-500">No active 2pc or 4pc set bonus</p>
+      <p className="text-xs text-[#9c9487]">No active 2pc or 4pc set bonus</p>
     ) : (
       <div className="space-y-1">
         {build.setBonuses.map((bonus) => (
           <div
             key={bonus.name}
-            className="flex items-center justify-between rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1.5 text-xs font-semibold text-emerald-300 light:border-emerald-300 light:bg-emerald-50 light:text-emerald-800"
+            className="flex items-center justify-between rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1.5 text-xs font-semibold text-emerald-300 light:border-emerald-400/50 light:bg-emerald-50/90 light:text-emerald-800"
           >
             <span className="flex items-center gap-1.5 truncate">
-              <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-400 light:text-emerald-600" />
+              <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-400 light:text-emerald-700" />
               <span className="truncate">{bonus.name}</span>
             </span>
-            <span className="ml-2 shrink-0 rounded bg-emerald-500/20 px-1.5 py-0.5 font-mono text-[10px] text-emerald-200 light:bg-emerald-100 light:text-emerald-700">
+            <span className="ml-2 shrink-0 rounded bg-emerald-500/20 px-1.5 py-0.5 font-mono text-[10px] text-emerald-200 light:bg-emerald-100 light:text-emerald-800">
               {bonus.activePieces}pc
             </span>
           </div>
@@ -979,9 +1184,9 @@ const StatListRow: React.FC<{ label: string; value: string; accent?: string }> =
   value,
   accent,
 }) => (
-  <div className="flex items-center justify-between py-1">
-    <span className="text-xs font-medium text-slate-400 light:text-slate-500">{label}</span>
-    <span className={`font-mono text-sm font-bold tabular-nums ${accent ?? 'text-slate-100 light:text-slate-900'}`}>
+  <div className="flex items-center justify-between py-1.5">
+    <span className="text-xs font-medium text-[#a8a095] light:text-[#6b6459]">{label}</span>
+    <span className={`font-mono text-sm font-bold tabular-nums ${accent ?? 'text-[#f3ece0] light:text-[#2d3345]'}`}>
       {value}
     </span>
   </div>
@@ -997,8 +1202,8 @@ const CompactStatsGrid: React.FC<{
     { label: 'ATK', value: Math.round(build.stats.atk).toLocaleString('en-US') },
     { label: 'DEF', value: Math.round(build.stats.def).toLocaleString('en-US') },
     { label: 'EM', value: Math.round(build.stats.em).toLocaleString('en-US') },
-    { label: 'CRIT Rate', value: `${build.stats.critRate.toFixed(1)}%`, accent: 'text-sky-300 light:text-sky-700' },
-    { label: 'CRIT DMG', value: `${build.stats.critDmg.toFixed(1)}%`, accent: 'text-sky-300 light:text-sky-700' },
+    { label: 'CRIT Rate', value: `${build.stats.critRate.toFixed(1)}%`, accent: 'text-[#8ee7ff] light:text-[#0c5d78]' },
+    { label: 'CRIT DMG', value: `${build.stats.critDmg.toFixed(1)}%`, accent: 'text-[#8ee7ff] light:text-[#0c5d78]' },
     { label: 'ER%', value: `${build.stats.er.toFixed(1)}%` },
     {
       label: build.stats.dmgBonusLabel,
@@ -1015,21 +1220,21 @@ const CompactStatsGrid: React.FC<{
 
   return (
     <div
-      className={`grid grid-cols-2 gap-1 rounded-xl border border-white/12 bg-[#0d1322]/78 backdrop-blur-xl light:border-slate-200/90 light:bg-white/82 ${dense ? 'p-1.5' : 'p-2'
+      className={`grid grid-cols-2 gap-1 rounded-xl border border-[#d3bc8e]/16 bg-[#111624]/80 backdrop-blur-xl light:border-[#a6844a]/25 light:bg-[#fbf8f2]/88 ${dense ? 'p-1.5' : 'p-2'
         }`}
     >
       {rows.map((r) => (
         <div
           key={r.label}
-          className={`flex items-center justify-between rounded-lg bg-white/[0.04] light:bg-white/90 light:ring-1 light:ring-slate-200/70 ${dense ? 'px-2 py-1' : 'px-2.5 py-1.5'
+          className={`flex items-center justify-between rounded-lg bg-[#d3bc8e]/[0.05] light:bg-[#f3eee4]/90 light:ring-1 light:ring-[#a6844a]/18 ${dense ? 'px-2 py-1' : 'px-2.5 py-1.5'
             }`}
         >
-          <span className="truncate text-[10px] font-medium text-slate-400 light:text-slate-500">
+          <span className="truncate text-[10px] font-medium text-[#a8a095] light:text-[#6b6459]">
             {r.label}
           </span>
           <span
             className={`ml-1.5 shrink-0 font-mono font-bold tabular-nums ${dense ? 'text-[11px]' : 'text-xs'
-              } ${r.accent ?? 'text-slate-100 light:text-slate-900'}`}
+              } ${r.accent ?? 'text-[#f3ece0] light:text-[#2d3345]'}`}
           >
             {r.value}
           </span>
@@ -1052,16 +1257,16 @@ const ArtifactRowCard: React.FC<{
 
   return (
     <div
-      className={`rounded-xl border backdrop-blur-xl ${fillHeight ? 'flex flex-1 flex-col justify-center' : ''
+      className={`rounded-xl border backdrop-blur-xl ${fillHeight ? 'flex flex-1 flex-col justify-between' : ''
         } ${artifact.isOffPiece
-          ? 'border-amber-400/40 bg-[#0d1322]/85 ring-1 ring-amber-400/20 light:border-amber-400/75 light:bg-amber-50/50 light:ring-amber-300/40'
-          : 'border-white/12 bg-[#0d1322]/78 light:border-slate-200/90 light:bg-white/82'
-        } ${isCompact ? 'px-2 py-1.5' : isMedium ? 'px-2.5 py-1.5' : 'px-3 py-1.5'
+          ? 'border-[#d3bc8e]/45 bg-[#141a2b]/85 ring-1 ring-[#d3bc8e]/22 light:border-[#b69049]/65 light:bg-[#f5ebd8]/75 light:ring-[#b69049]/30'
+          : 'border-[#d3bc8e]/16 bg-[#111624]/80 light:border-[#a6844a]/25 light:bg-[#fbf8f2]/88'
+        } ${isCompact ? 'px-2 py-1.5' : isMedium ? 'px-2.5 py-1.5' : 'px-3 py-2.5'
         }`}
     >
       <div className="flex items-center gap-2">
         <div
-          className={`relative shrink-0 rounded-lg border border-white/10 bg-[#090d16] p-0.5 light:border-slate-200 light:bg-slate-50 ${isCompact ? 'h-8 w-8' : isMedium ? 'h-9 w-9' : 'h-10 w-10'
+          className={`relative shrink-0 rounded-lg border border-[#d3bc8e]/18 bg-[#0b0e18] p-0.5 light:border-[#a6844a]/25 light:bg-[#fbf8f2] ${isCompact ? 'h-8 w-8' : isMedium ? 'h-9 w-9' : 'h-10 w-10'
             }`}
         >
           <EnkaImage
@@ -1070,7 +1275,7 @@ const ArtifactRowCard: React.FC<{
             eager={eagerImages}
             className="h-full w-full object-contain"
           />
-          <span className="absolute -right-1 -bottom-1 rounded bg-[#080b12]/95 px-1 py-0 font-mono text-[9px] font-bold text-slate-200 ring-1 ring-white/15 light:bg-slate-800 light:text-white light:ring-slate-300">
+          <span className="absolute -right-1 -bottom-1 rounded bg-[#0b0e18]/95 px-1 py-0 font-mono text-[9px] font-bold text-[#ece5d8] ring-1 ring-[#d3bc8e]/22 light:bg-[#2d3345] light:text-[#fbf8f2] light:ring-[#a6844a]/35">
             +{artifact.level}
           </span>
         </div>
@@ -1078,7 +1283,7 @@ const ArtifactRowCard: React.FC<{
         <div className="min-w-0 flex-1">
           <div className="flex items-center justify-between">
             <span
-              className={`mr-3 truncate font-semibold leading-tight text-slate-200 light:text-slate-800 ${
+              className={`mr-3 truncate font-semibold leading-tight text-[#ece5d8] light:text-[#2d3345] ${
                 isCompact ? 'text-[10px]' : 'text-[10.5px]'
               }`}
             >
@@ -1086,11 +1291,11 @@ const ArtifactRowCard: React.FC<{
             </span>
             <div className="flex shrink-0 items-center gap-1">
               <span
-                className={`rounded border px-1.5 py-0 font-mono text-[9px] font-bold tabular-nums ${getPieceCvBadgeClass(artifact.critValue)}`}
+                className={`whitespace-nowrap rounded border px-1.5 py-0 font-mono text-[9px] font-bold tabular-nums ${getPieceCvBadgeClass(artifact.critValue)}`}
               >
                 {artifact.critValue.toFixed(1)} CV
               </span>
-              <span className="rounded border border-emerald-500/30 bg-emerald-500/10 px-1.5 py-0 font-mono text-[9px] font-semibold text-emerald-300 tabular-nums light:border-emerald-300 light:bg-emerald-50 light:text-emerald-700">
+              <span className="whitespace-nowrap rounded border border-emerald-500/30 bg-emerald-500/10 px-1.5 py-0 font-mono text-[9px] font-semibold text-emerald-300 tabular-nums light:border-emerald-400/50 light:bg-emerald-50 light:text-emerald-800">
                 {pieceRv}% RV
               </span>
             </div>
@@ -1098,7 +1303,7 @@ const ArtifactRowCard: React.FC<{
 
           <div className="mt-0.5 flex items-center gap-1.5 min-w-0">
             <span
-              className={`truncate font-medium leading-tight text-slate-400 light:text-slate-500 ${
+              className={`truncate font-medium leading-tight text-[#a8a095] light:text-[#6b6459] ${
                 isCompact ? 'text-[8.5px]' : 'text-[9.5px]'
               }`}
             >
@@ -1106,7 +1311,7 @@ const ArtifactRowCard: React.FC<{
             </span>
             {artifact.isOffPiece && (
               <Puzzle
-                className={`shrink-0 text-amber-300/90 light:text-amber-600 ${
+                className={`shrink-0 text-[#e8d5ad] light:text-[#9a7128] ${
                   isCompact ? 'h-2.5 w-2.5' : 'h-3 w-3'
                 }`}
               />
@@ -1115,13 +1320,13 @@ const ArtifactRowCard: React.FC<{
 
           <div className="mt-0.5 flex items-baseline justify-between gap-2">
             <span
-              className={`truncate font-semibold text-slate-200 light:text-slate-700 ${isCompact ? 'text-[11px]' : 'text-xs'
+              className={`truncate font-semibold text-[#ded5c4] light:text-[#3d362c] ${isCompact ? 'text-[11px]' : 'text-xs'
                 }`}
             >
               {artifact.mainLabel}
             </span>
             <span
-              className={`shrink-0 font-mono font-bold text-white tabular-nums light:text-slate-900 ${isCompact ? 'text-xs' : 'text-sm'
+              className={`shrink-0 font-mono font-bold text-[#f3ece0] tabular-nums light:text-[#2d3345] ${isCompact ? 'text-xs' : 'text-sm'
                 }`}
             >
               {artifact.formattedMainValue}
@@ -1132,7 +1337,7 @@ const ArtifactRowCard: React.FC<{
 
       {/* Single-Line 4-Substat Row */}
       <div
-        className={`grid grid-cols-4 gap-1 border-t border-white/[0.06] light:border-slate-200/80 ${
+        className={`grid grid-cols-4 gap-1 border-t border-[#d3bc8e]/10 light:border-[#a6844a]/16 ${
           isCompact ? 'mt-1 pt-1' : 'mt-1.5 pt-1.5'
         }`}
       >
@@ -1145,15 +1350,15 @@ const ArtifactRowCard: React.FC<{
                 isCompact ? 'px-1 py-0.5 text-[9px]' : 'px-1.5 py-0.5 text-[10px]'
               } ${
                 isHighlighted
-                  ? 'bg-amber-500/[0.09] ring-1 ring-amber-400/30 light:bg-amber-50 light:ring-amber-400/60'
-                  : 'bg-white/[0.02] light:bg-slate-50 light:ring-1 light:ring-slate-200/70'
+                  ? 'bg-[#d3bc8e]/[0.12] ring-1 ring-[#d3bc8e]/35 light:bg-[#efe4cc]/80 light:ring-[#b69049]/50'
+                  : 'bg-[#d3bc8e]/[0.03] light:bg-[#f3eee4]/80 light:ring-1 light:ring-[#a6844a]/18'
               }`}
             >
               <span
                 className={`shrink-0 truncate font-medium ${
                   isCompact ? 'min-w-[22px]' : 'min-w-[26px]'
                 } ${
-                  isHighlighted ? 'text-amber-200 light:text-amber-800' : 'text-slate-300 light:text-slate-600'
+                  isHighlighted ? 'text-[#f3e6cc] light:text-[#6e4c14]' : 'text-[#cbc3b4] light:text-[#5c5549]'
                 }`}
               >
                 {sub.shortLabel}
@@ -1161,7 +1366,7 @@ const ArtifactRowCard: React.FC<{
               <span className="flex min-w-0 flex-1 items-center justify-end gap-0.5 font-mono tabular-nums">
                 {sub.rollCount > 1 ? (
                   <span
-                    className={`shrink-0 rounded border border-white/15 bg-white/[0.06] py-0 text-center font-semibold text-slate-300 light:border-slate-300 light:bg-slate-200/75 light:text-slate-600 ${
+                    className={`shrink-0 rounded border border-[#d3bc8e]/20 bg-[#d3bc8e]/10 py-0 text-center font-semibold text-[#ded5c4] light:border-[#a6844a]/30 light:bg-[#e8e0cf] light:text-[#4c453a] ${
                       isCompact ? 'w-[16px] text-[7.5px]' : 'w-[18px] text-[8px]'
                     }`}
                   >
@@ -1174,8 +1379,8 @@ const ArtifactRowCard: React.FC<{
                   />
                 )}
                 <span
-                  className={`shrink-0 text-right font-semibold ${
-                    isHighlighted ? 'text-white light:text-slate-900' : 'text-slate-300 light:text-slate-700'
+                  className={`shrink-0 whitespace-nowrap text-right font-semibold ${
+                    isHighlighted ? 'text-[#f8f3e8] light:text-[#2d3345]' : 'text-[#ded5c4] light:text-[#3d362c]'
                   }`}
                 >
                   +{sub.formattedValue}
@@ -1190,7 +1395,7 @@ const ArtifactRowCard: React.FC<{
 };
 
 const EmptyArtifactsBox: React.FC = () => (
-  <div className="flex h-full items-center justify-center rounded-xl border border-dashed border-white/10 bg-[#0f1524]/50 p-4 text-center text-xs text-slate-500 light:border-slate-300 light:bg-slate-50">
+  <div className="flex h-full items-center justify-center rounded-xl border border-dashed border-[#d3bc8e]/18 bg-[#111624]/55 p-4 text-center text-xs text-[#9c9487] light:border-[#a6844a]/30 light:bg-[#fbf8f2]">
     No artifacts equipped on this character.
   </div>
 );

@@ -8,7 +8,7 @@ export default async function handler(_req: Request, context: Context): Promise<
 
   try {
     const upstream = await fetch(`https://gi.yatta.moe/api/v2/en/avatar/${id}`, {
-      headers: { 'User-Agent': 'GenshinFlex/1.0' },
+      headers: { 'User-Agent': 'Inteyvat/1.0' },
     });
     const body = await upstream.text();
     return new Response(body, {

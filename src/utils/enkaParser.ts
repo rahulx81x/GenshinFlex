@@ -41,78 +41,106 @@ export const ELEMENT_STYLES: Record<
   }
 > = {
   Pyro: {
-    color: '#fb7185',
-    border: 'border-rose-500/50',
-    ring: 'ring-rose-500/40',
-    badge: 'bg-rose-500/15 text-rose-300 border-rose-500/30 light:bg-rose-500/12 light:text-rose-700 light:border-rose-500/35',
-    glow: 'radial-gradient(circle at 50% 45%, rgba(244, 63, 94, 0.28), transparent 68%)',
-    text: 'text-rose-400 light:text-rose-600',
-    bgSoft: 'bg-rose-500/10',
+    color: '#ef7938',
+    border: 'border-[#ef7938]/55',
+    ring: 'ring-[#ef7938]/40',
+    badge: 'bg-[#ef7938]/15 text-[#ffb48a] border-[#ef7938]/35 light:bg-[#ef7938]/12 light:text-[#b5470d] light:border-[#ef7938]/40',
+    glow: 'radial-gradient(circle at 50% 45%, rgba(239, 121, 56, 0.28), transparent 68%)',
+    text: 'text-[#ff9c66] light:text-[#c24d12]',
+    bgSoft: 'bg-[#ef7938]/10',
   },
   Hydro: {
-    color: '#38bdf8',
-    border: 'border-sky-500/50',
-    ring: 'ring-sky-500/40',
-    badge: 'bg-sky-500/15 text-sky-300 border-sky-500/30 light:bg-sky-500/12 light:text-sky-700 light:border-sky-500/35',
-    glow: 'radial-gradient(circle at 50% 45%, rgba(56, 189, 248, 0.28), transparent 68%)',
-    text: 'text-sky-400 light:text-sky-600',
-    bgSoft: 'bg-sky-500/10',
+    color: '#3b9eff',
+    border: 'border-[#3b9eff]/55',
+    ring: 'ring-[#3b9eff]/40',
+    badge: 'bg-[#3b9eff]/15 text-[#90caff] border-[#3b9eff]/35 light:bg-[#3b9eff]/12 light:text-[#1662b5] light:border-[#3b9eff]/40',
+    glow: 'radial-gradient(circle at 50% 45%, rgba(59, 158, 255, 0.28), transparent 68%)',
+    text: 'text-[#6cb8ff] light:text-[#1d6ec7]',
+    bgSoft: 'bg-[#3b9eff]/10',
   },
   Anemo: {
-    color: '#34d399',
-    border: 'border-emerald-400/50',
-    ring: 'ring-emerald-400/40',
-    badge: 'bg-emerald-500/15 text-emerald-300 border-emerald-400/30 light:bg-emerald-500/12 light:text-emerald-700 light:border-emerald-500/35',
-    glow: 'radial-gradient(circle at 50% 45%, rgba(52, 211, 153, 0.26), transparent 68%)',
-    text: 'text-emerald-400 light:text-emerald-600',
-    bgSoft: 'bg-emerald-500/10',
+    color: '#5ec7a6',
+    border: 'border-[#5ec7a6]/55',
+    ring: 'ring-[#5ec7a6]/40',
+    badge: 'bg-[#5ec7a6]/15 text-[#9fe8d0] border-[#5ec7a6]/35 light:bg-[#5ec7a6]/14 light:text-[#177256] light:border-[#4ab090]/45',
+    glow: 'radial-gradient(circle at 50% 45%, rgba(94, 199, 166, 0.26), transparent 68%)',
+    text: 'text-[#7cd9bb] light:text-[#1b7a5d]',
+    bgSoft: 'bg-[#5ec7a6]/10',
   },
   Electro: {
-    color: '#c084fc',
-    border: 'border-purple-500/50',
-    ring: 'ring-purple-500/40',
-    badge: 'bg-purple-500/15 text-purple-300 border-purple-500/30 light:bg-purple-500/12 light:text-purple-700 light:border-purple-500/35',
-    glow: 'radial-gradient(circle at 50% 45%, rgba(168, 85, 247, 0.28), transparent 68%)',
-    text: 'text-purple-400 light:text-purple-600',
-    bgSoft: 'bg-purple-500/10',
+    color: '#b57edc',
+    border: 'border-[#b57edc]/55',
+    ring: 'ring-[#b57edc]/40',
+    badge: 'bg-[#b57edc]/15 text-[#dab7f5] border-[#b57edc]/35 light:bg-[#b57edc]/14 light:text-[#6d3599] light:border-[#9e66c7]/45',
+    glow: 'radial-gradient(circle at 50% 45%, rgba(181, 126, 220, 0.28), transparent 68%)',
+    text: 'text-[#cba1eb] light:text-[#753aa3]',
+    bgSoft: 'bg-[#b57edc]/10',
   },
   Dendro: {
-    color: '#a3e635',
-    border: 'border-lime-500/50',
-    ring: 'ring-lime-500/40',
-    badge: 'bg-lime-500/15 text-lime-300 border-lime-500/30 light:bg-lime-500/15 light:text-lime-700 light:border-lime-600/35',
-    glow: 'radial-gradient(circle at 50% 45%, rgba(132, 204, 22, 0.25), transparent 68%)',
-    text: 'text-lime-400 light:text-lime-700',
-    bgSoft: 'bg-lime-500/10',
+    color: '#9ac83c',
+    border: 'border-[#9ac83c]/55',
+    ring: 'ring-[#9ac83c]/40',
+    badge: 'bg-[#9ac83c]/15 text-[#c9ec85] border-[#9ac83c]/35 light:bg-[#9ac83c]/15 light:text-[#4c730c] light:border-[#7ca824]/45',
+    glow: 'radial-gradient(circle at 50% 45%, rgba(154, 200, 60, 0.25), transparent 68%)',
+    text: 'text-[#b5e05e] light:text-[#527a0f]',
+    bgSoft: 'bg-[#9ac83c]/10',
   },
   Cryo: {
-    color: '#67e8f9',
-    border: 'border-cyan-400/50',
-    ring: 'ring-cyan-400/40',
-    badge: 'bg-cyan-500/15 text-cyan-200 border-cyan-400/30 light:bg-cyan-500/12 light:text-cyan-700 light:border-cyan-500/35',
-    glow: 'radial-gradient(circle at 50% 45%, rgba(34, 211, 238, 0.26), transparent 68%)',
-    text: 'text-cyan-300 light:text-cyan-700',
-    bgSoft: 'bg-cyan-500/10',
+    color: '#98e4f5',
+    border: 'border-[#98e4f5]/50',
+    ring: 'ring-[#98e4f5]/40',
+    badge: 'bg-[#98e4f5]/15 text-[#c7f2fc] border-[#98e4f5]/35 light:bg-[#6cc9e0]/15 light:text-[#156980] light:border-[#49abc4]/45',
+    glow: 'radial-gradient(circle at 50% 45%, rgba(152, 228, 245, 0.24), transparent 68%)',
+    text: 'text-[#a8ebfa] light:text-[#19728a]',
+    bgSoft: 'bg-[#98e4f5]/10',
   },
   Geo: {
-    color: '#fbbf24',
-    border: 'border-amber-500/50',
-    ring: 'ring-amber-500/40',
-    badge: 'bg-amber-500/15 text-amber-300 border-amber-500/30 light:bg-amber-500/12 light:text-amber-700 light:border-amber-500/35',
-    glow: 'radial-gradient(circle at 50% 45%, rgba(245, 158, 11, 0.26), transparent 68%)',
-    text: 'text-amber-400 light:text-amber-700',
-    bgSoft: 'bg-amber-500/10',
+    color: '#e3a83b',
+    border: 'border-[#e3a83b]/55',
+    ring: 'ring-[#e3a83b]/40',
+    badge: 'bg-[#e3a83b]/15 text-[#f7cf79] border-[#e3a83b]/35 light:bg-[#e3a83b]/15 light:text-[#8c5c0c] light:border-[#c99028]/45',
+    glow: 'radial-gradient(circle at 50% 45%, rgba(227, 168, 59, 0.26), transparent 68%)',
+    text: 'text-[#f0c05a] light:text-[#96630e]',
+    bgSoft: 'bg-[#e3a83b]/10',
   },
   Unknown: {
-    color: '#94a3b8',
-    border: 'border-slate-500/50',
-    ring: 'ring-slate-500/40',
-    badge: 'bg-slate-500/15 text-slate-300 border-slate-500/30 light:bg-slate-500/12 light:text-slate-700 light:border-slate-400/50',
-    glow: 'radial-gradient(circle at 50% 45%, rgba(148, 163, 184, 0.2), transparent 68%)',
-    text: 'text-slate-300 light:text-slate-600',
-    bgSoft: 'bg-slate-500/10',
+    color: '#d3bc8e',
+    border: 'border-[#d3bc8e]/45',
+    ring: 'ring-[#d3bc8e]/35',
+    badge: 'bg-[#d3bc8e]/12 text-[#ece0c6] border-[#d3bc8e]/30 light:bg-[#b69049]/12 light:text-[#634c22] light:border-[#b69049]/35',
+    glow: 'radial-gradient(circle at 50% 45%, rgba(211, 188, 142, 0.2), transparent 68%)',
+    text: 'text-[#e3d3b1] light:text-[#6e5628]',
+    bgSoft: 'bg-[#d3bc8e]/10',
   },
 };
+
+export function getRarityFrameClass(rarity: number): {
+  frame: string;
+  badge: string;
+} {
+  if (rarity >= 5) {
+    return {
+      frame:
+        'border-[#d99b43]/50 bg-gradient-to-br from-[#b6742b]/35 via-[#d99b43]/15 to-[#121726] light:border-[#c9872b]/60 light:from-[#f3d59b] light:via-[#f8e7c4] light:to-[#ead4aa]',
+      badge:
+        'border-[#e2ad54]/50 bg-[#141118]/90 text-[#f3ca7a] light:border-[#c9872b]/55 light:bg-[#fff7e6] light:text-[#8f540a]',
+    };
+  }
+  if (rarity === 4) {
+    return {
+      frame:
+        'border-[#a27bd6]/50 bg-gradient-to-br from-[#6d5499]/35 via-[#a27bd6]/15 to-[#121726] light:border-[#8e63c7]/55 light:from-[#e6daf7] light:via-[#efe6fa] light:to-[#dcd0ef]',
+      badge:
+        'border-[#a27bd6]/50 bg-[#141118]/90 text-[#cfb3f5] light:border-[#8e63c7]/50 light:bg-[#f6f0ff] light:text-[#5d3396]',
+    };
+  }
+  return {
+    frame:
+      'border-[#5b8fd4]/45 bg-gradient-to-br from-[#486c9e]/30 via-[#5b8fd4]/15 to-[#121726] light:border-[#4b80c4]/50 light:from-[#dce9fa] light:via-[#e9f1fc] light:to-[#d2e0f5]',
+    badge:
+      'border-[#5b8fd4]/45 bg-[#121726]/90 text-[#9fc7f7] light:border-[#4b80c4]/50 light:bg-[#eef5ff] light:text-[#2a548f]',
+  };
+}
 
 export const FIGHT_PROP_META: Record<
   string,
@@ -274,48 +302,48 @@ export function getTotalCvTier(cv: number): {
     return {
       label: 'Prismatic',
       badgeClass:
-        'bg-gradient-to-r from-rose-500/25 via-fuchsia-500/25 to-amber-400/25 text-rose-200 border-rose-400/50 shadow-[0_0_20px_rgba(244,63,94,0.28)] light:from-rose-500/15 light:via-fuchsia-500/15 light:to-amber-400/15 light:text-rose-700 light:border-rose-400/60 light:shadow-[0_4px_16px_rgba(244,63,94,0.14)]',
-      glowClass: 'text-rose-300 light:text-rose-600',
+        'bg-gradient-to-r from-[#ef7938]/25 via-[#b57edc]/25 to-[#e2ad54]/25 text-[#f7e5c6] border-[#e2ad54]/55 shadow-[0_0_20px_rgba(226,173,84,0.26)] light:from-[#ef7938]/15 light:via-[#a27bd6]/15 light:to-[#d99b43]/20 light:text-[#7c3d12] light:border-[#c9872b]/60 light:shadow-[0_4px_16px_rgba(201,135,43,0.14)]',
+      glowClass: 'text-[#f3ca7a] light:text-[#a86214]',
     };
   }
   if (cv >= 210) {
     return {
       label: 'Gold',
       badgeClass:
-        'bg-amber-500/20 text-amber-200 border-amber-400/50 shadow-[0_0_16px_rgba(245,158,11,0.22)] light:bg-amber-500/12 light:text-amber-800 light:border-amber-500/45 light:shadow-[0_4px_14px_rgba(245,158,11,0.12)]',
-      glowClass: 'text-amber-300 light:text-amber-600',
+        'bg-[#d99b43]/20 text-[#f7d89c] border-[#d99b43]/50 shadow-[0_0_16px_rgba(217,155,67,0.22)] light:bg-[#d99b43]/15 light:text-[#7d4e0d] light:border-[#c9872b]/50 light:shadow-[0_4px_14px_rgba(201,135,43,0.12)]',
+      glowClass: 'text-[#f3ca7a] light:text-[#965c10]',
     };
   }
   if (cv >= 180) {
     return {
       label: 'Purple',
       badgeClass:
-        'bg-purple-500/20 text-purple-200 border-purple-400/45 light:bg-purple-500/12 light:text-purple-700 light:border-purple-400/50',
-      glowClass: 'text-purple-300 light:text-purple-600',
+        'bg-[#a27bd6]/20 text-[#dfcaf9] border-[#a27bd6]/45 light:bg-[#a27bd6]/15 light:text-[#5b3191] light:border-[#8e63c7]/50',
+      glowClass: 'text-[#cfb3f5] light:text-[#6636a3]',
     };
   }
   return {
     label: 'Blue',
     badgeClass:
-      'bg-sky-500/20 text-sky-200 border-sky-400/40 light:bg-sky-500/12 light:text-sky-700 light:border-sky-400/50',
-    glowClass: 'text-sky-300 light:text-sky-600',
+      'bg-[#5b8fd4]/20 text-[#b9d7fa] border-[#5b8fd4]/45 light:bg-[#5b8fd4]/14 light:text-[#234d85] light:border-[#4b80c4]/50',
+    glowClass: 'text-[#9fc7f7] light:text-[#2a5996]',
   };
 }
 
 export function getPieceCvBadgeClass(cv: number): string {
   if (cv >= 50) {
-    return 'bg-rose-500/20 text-rose-200 border-rose-400/50 shadow-[0_0_12px_rgba(244,63,94,0.25)] light:bg-rose-500/12 light:text-rose-700 light:border-rose-400/55 light:shadow-none';
+    return 'bg-[#ef7938]/20 text-[#ffc4a3] border-[#ef7938]/50 shadow-[0_0_12px_rgba(239,121,56,0.25)] light:bg-[#ef7938]/14 light:text-[#a33d09] light:border-[#ef7938]/55 light:shadow-none';
   }
   if (cv >= 40) {
-    return 'bg-amber-500/20 text-amber-200 border-amber-400/50 light:bg-amber-500/12 light:text-amber-700 light:border-amber-500/50';
+    return 'bg-[#d99b43]/20 text-[#f7d89c] border-[#d99b43]/50 light:bg-[#d99b43]/15 light:text-[#7d4e0d] light:border-[#c9872b]/55';
   }
   if (cv >= 30) {
-    return 'bg-purple-500/20 text-purple-200 border-purple-400/40 light:bg-purple-500/12 light:text-purple-700 light:border-purple-400/50';
+    return 'bg-[#a27bd6]/20 text-[#dfcaf9] border-[#a27bd6]/45 light:bg-[#a27bd6]/14 light:text-[#5b3191] light:border-[#8e63c7]/50';
   }
   if (cv >= 20) {
-    return 'bg-sky-500/15 text-sky-300 border-sky-400/30 light:bg-sky-500/10 light:text-sky-700 light:border-sky-400/45';
+    return 'bg-[#5b8fd4]/18 text-[#b9d7fa] border-[#5b8fd4]/35 light:bg-[#5b8fd4]/12 light:text-[#234d85] light:border-[#4b80c4]/45';
   }
-  return 'bg-slate-800/80 text-slate-400 border-slate-700/60 light:bg-slate-200/80 light:text-slate-600 light:border-slate-300';
+  return 'bg-[#1a1f2e]/85 text-[#9c9487] border-[#d3bc8e]/15 light:bg-[#ebe4d5]/85 light:text-[#6b6459] light:border-[#a6844a]/25';
 }
 
 export function getRollPipClass(tier: SubstatRoll['tier'], isHighlighted: boolean): string {

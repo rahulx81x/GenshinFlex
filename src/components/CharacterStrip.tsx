@@ -3,6 +3,7 @@ import { Trash2 } from 'lucide-react';
 import type { ParsedCharacterBuild } from '../types/enka';
 import { deriveAvatarFallbackIcon, ELEMENT_STYLES } from '../utils/enkaParser';
 import { EnkaImage } from './EnkaImage';
+import { HorizontalScrollStrip } from './HorizontalScrollStrip';
 
 interface CharacterStripProps {
   builds: ParsedCharacterBuild[];
@@ -22,8 +23,14 @@ export const CharacterStrip: React.FC<CharacterStripProps> = ({
   if (builds.length === 0) return null;
 
   return (
-    <div className="mb-5 rounded-2xl border border-white/10 bg-[#0f1420]/85 px-3 py-3 backdrop-blur-xl light:border-slate-200 light:bg-white/95 light:shadow-sm">
-      <div className="sleek-scrollbar flex items-center gap-3 overflow-x-auto pb-1.5">
+    <div className="mb-3 sm:mb-4">
+      <HorizontalScrollStrip
+        itemCount={builds.length}
+        trackClassName="gap-2 px-1 py-1.5 sm:gap-2.5 sm:px-1.5"
+        leftFadeClassName="from-[#0b0e18] via-[#0b0e18]/75 to-transparent light:from-[#f3eee4] light:via-[#f3eee4]/75"
+        rightFadeClassName="from-[#0b0e18] via-[#0b0e18]/75 to-transparent light:from-[#f3eee4] light:via-[#f3eee4]/75"
+        ariaLabel="Scroll characters"
+      >
         {builds.map((char) => {
           const isSelected = char.avatarId === selectedAvatarId;
           const elStyle = ELEMENT_STYLES[char.element];
@@ -34,15 +41,15 @@ export const CharacterStrip: React.FC<CharacterStripProps> = ({
               <button
                 type="button"
                 onClick={() => onSelect(char.avatarId)}
-                className={`relative flex w-20 cursor-pointer flex-col items-center rounded-xl border p-2 transition ${
+                className={`relative flex w-[70px] cursor-pointer flex-col items-center rounded-xl border p-1.5 transition sm:w-20 sm:p-2 ${
                   isSelected
                     ? `${elStyle.border} ${elStyle.bgSoft} ring-2 ${elStyle.ring}`
-                    : 'border-white/5 bg-white/[0.02] hover:border-white/15 hover:bg-white/[0.05] light:border-slate-200/80 light:bg-slate-50/70 light:hover:border-slate-300 light:hover:bg-slate-100'
+                    : 'border-[#d3bc8e]/12 bg-[#131929]/55 hover:border-[#d3bc8e]/30 hover:bg-[#182034]/80 light:border-[#a6844a]/20 light:bg-[#fbf8f2]/80 light:hover:border-[#a6844a]/40 light:hover:bg-[#fbf8f2]'
                 }`}
               >
                 {/* Portrait */}
                 <div
-                  className={`relative h-12 w-12 overflow-hidden rounded-full border-2 ${elStyle.border} bg-[#090d16] light:bg-slate-100`}
+                  className={`relative h-10 w-10 overflow-hidden rounded-full border-2 sm:h-12 sm:w-12 ${elStyle.border} bg-[#0b0e18] light:bg-[#f3eee4]`}
                 >
                   <EnkaImage
                     icon={char.sideIcon}
@@ -53,23 +60,23 @@ export const CharacterStrip: React.FC<CharacterStripProps> = ({
                 </div>
 
                 {/* Constellation badge */}
-                <span className="absolute top-1.5 right-1.5 rounded-md border border-white/15 bg-[#080b12]/90 px-1.5 py-0.2 text-[10px] font-bold text-slate-200 tabular-nums light:border-slate-300 light:bg-white/95 light:text-slate-700">
+                <span className="absolute top-1.5 right-1.5 rounded-md border border-[#d3bc8e]/22 bg-[#0b0e18]/90 px-1.5 py-0.2 text-[10px] font-bold text-[#ece5d8] tabular-nums light:border-[#a6844a]/30 light:bg-[#fbf8f2]/95 light:text-[#2d3345]">
                   C{char.constellation}
                 </span>
 
                 {/* Name + Level */}
-                <span className="mt-1.5 w-full truncate text-center text-[11px] font-semibold text-slate-200 light:text-slate-800">
+                <span className="mt-1.5 w-full truncate text-center text-[11px] font-semibold text-[#ece5d8] light:text-[#2d3345]">
                   {char.name}
                 </span>
                 <div className="mt-0.5 flex items-center gap-1">
-                  <span className="text-[10px] font-medium text-slate-400 tabular-nums light:text-slate-500">
+                  <span className="text-[10px] font-medium text-[#a8a095] tabular-nums light:text-[#6b6459]">
                     Lv.{char.level}
                   </span>
                   <span
                     className={`rounded px-1 py-0 text-[9px] font-bold uppercase ${
                       isLive
-                        ? 'bg-emerald-500/20 text-emerald-300 light:bg-emerald-500/15 light:text-emerald-700'
-                        : 'bg-purple-500/20 text-purple-300 light:bg-purple-500/15 light:text-purple-700'
+                        ? 'bg-emerald-500/20 text-emerald-300 light:bg-emerald-600/15 light:text-emerald-800'
+                        : 'bg-[#a27bd6]/20 text-[#cfb3f5] light:bg-[#a27bd6]/15 light:text-[#5b3191]'
                     }`}
                   >
                     {isLive ? 'Live' : 'Arch'}
@@ -94,7 +101,7 @@ export const CharacterStrip: React.FC<CharacterStripProps> = ({
             </div>
           );
         })}
-      </div>
+      </HorizontalScrollStrip>
     </div>
   );
 };

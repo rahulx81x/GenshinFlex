@@ -5,12 +5,15 @@ export function getLandscapeCanvasSize(buildCount: number): {
   height: number;
 } {
   if (buildCount <= 1) {
-    return { width: 1480, height: 590 };
+    return { width: 1120, height: 760 };
   }
   if (buildCount === 2) {
-    return { width: 1840, height: 760 };
+    return { width: 1320, height: 960 };
   }
-  return { width: 1920, height: 950 };
+  if (buildCount === 3) {
+    return { width: 1440, height: 980 };
+  }
+  return { width: 1660, height: 1160 };
 }
 
 function waitForSingleImage(img: HTMLImageElement, timeoutMs: number): Promise<void> {
@@ -74,7 +77,7 @@ export async function exportElementToLandscapePng(
     window.requestAnimationFrame(() => resolve());
   });
 
-  const captureWidth = Math.max(options.width, Math.ceil(node.scrollWidth));
+  const captureWidth = options.width;
   const captureHeight = Math.max(options.height, Math.ceil(node.scrollHeight));
   const prevHeight = node.style.height;
   if (captureHeight > options.height) {
@@ -90,7 +93,7 @@ export async function exportElementToLandscapePng(
       width: captureWidth,
       height: captureHeight,
       pixelRatio: options.pixelRatio ?? 1.5,
-      backgroundColor: options.backgroundColor ?? '#090d16',
+      backgroundColor: options.backgroundColor ?? '#0b0e18',
       cacheBust: false,
       skipFonts: true,
     });

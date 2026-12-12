@@ -9,7 +9,7 @@ const enkaProxy: Record<string, ProxyOptions> = {
     rewrite: (path) => `${path.replace(/\/+$/, '')}/`,
     configure: (proxy) => {
       proxy.on('proxyReq', (proxyReq) => {
-        proxyReq.setHeader('User-Agent', 'GenshinFlex/1.0')
+        proxyReq.setHeader('User-Agent', 'Inteyvat/1.0')
         proxyReq.removeHeader('origin')
         proxyReq.removeHeader('referer')
       })
@@ -21,7 +21,7 @@ const enkaProxy: Record<string, ProxyOptions> = {
     rewrite: (path) => path.replace(/^\/api\/ui/, '/ui'),
     configure: (proxy) => {
       proxy.on('proxyReq', (proxyReq) => {
-        proxyReq.setHeader('User-Agent', 'GenshinFlex/1.0')
+        proxyReq.setHeader('User-Agent', 'Inteyvat/1.0')
         proxyReq.removeHeader('origin')
         proxyReq.removeHeader('referer')
       })
@@ -33,7 +33,7 @@ const enkaProxy: Record<string, ProxyOptions> = {
     rewrite: (path) => path.replace(/^\/api\/yatta-ui/, '/assets/UI'),
     configure: (proxy) => {
       proxy.on('proxyReq', (proxyReq) => {
-        proxyReq.setHeader('User-Agent', 'GenshinFlex/1.0')
+        proxyReq.setHeader('User-Agent', 'Inteyvat/1.0')
         proxyReq.removeHeader('origin')
         proxyReq.removeHeader('referer')
       })
@@ -46,7 +46,7 @@ const enkaProxy: Record<string, ProxyOptions> = {
       path.replace(/^\/api\/store/, '/EnkaNetwork/API-docs/master/store'),
     configure: (proxy) => {
       proxy.on('proxyReq', (proxyReq) => {
-        proxyReq.setHeader('User-Agent', 'GenshinFlex/1.0')
+        proxyReq.setHeader('User-Agent', 'Inteyvat/1.0')
         proxyReq.removeHeader('origin')
         proxyReq.removeHeader('referer')
       })
@@ -58,7 +58,7 @@ const enkaProxy: Record<string, ProxyOptions> = {
     rewrite: (path) => path.replace(/^\/api\/yatta-avatar/, '/api/v2/en/avatar'),
     configure: (proxy) => {
       proxy.on('proxyReq', (proxyReq) => {
-        proxyReq.setHeader('User-Agent', 'GenshinFlex/1.0')
+        proxyReq.setHeader('User-Agent', 'Inteyvat/1.0')
         proxyReq.removeHeader('origin')
         proxyReq.removeHeader('referer')
       })
@@ -70,7 +70,7 @@ const enkaProxy: Record<string, ProxyOptions> = {
     rewrite: (path) => path.replace(/^\/api\/yatta-reliquary/, '/api/v2/en/reliquary'),
     configure: (proxy) => {
       proxy.on('proxyReq', (proxyReq) => {
-        proxyReq.setHeader('User-Agent', 'GenshinFlex/1.0')
+        proxyReq.setHeader('User-Agent', 'Inteyvat/1.0')
         proxyReq.removeHeader('origin')
         proxyReq.removeHeader('referer')
       })
@@ -82,7 +82,7 @@ const enkaProxy: Record<string, ProxyOptions> = {
     rewrite: (path) => path.replace(/^\/api\/yatta-weapon/, '/api/v2/en/weapon'),
     configure: (proxy) => {
       proxy.on('proxyReq', (proxyReq) => {
-        proxyReq.setHeader('User-Agent', 'GenshinFlex/1.0')
+        proxyReq.setHeader('User-Agent', 'Inteyvat/1.0')
         proxyReq.removeHeader('origin')
         proxyReq.removeHeader('referer')
       })
